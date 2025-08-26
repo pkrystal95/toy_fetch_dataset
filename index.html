@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>우주 종합 도감</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>오늘의 우주 종합 도감</h1>
+
+      <!-- APOD -->
+      <section id="apod">
+        <p>APOD 데이터를 불러오는 중...</p>
+      </section>
+
+      <hr />
+
+      <!-- NeoWs -->
+      <section>
+        <h2>오늘 근지구 소행성(NEO)</h2>
+        <div class="asteroid-list" id="asteroid-list">
+          <p>데이터를 불러오는 중...</p>
+        </div>
+        <div id="asteroid-detail"></div>
+      </section>
+
+      <hr />
+
+      <!-- DONKI -->
+      <!-- <section>
+        <h2>최근 우주 날씨 이벤트(DONKI)</h2>
+        <div id="donki-events">
+          <p>데이터를 불러오는 중...</p>
+        </div>
+      </section> -->
+
+      <div class="container">
+        <h1>EPIC 이미지 갤러리</h1>
+        <div class="image-list" id="image-list"></div>
+        <div id="detail">
+          <button id="prev">◀ 이전</button>
+          <img id="main-img" src="" alt="EPIC 이미지" />
+          <button id="next">다음 ▶</button>
+          <div id="img-info" class="info"></div>
+        </div>
+      </div>
+
+      <section>
+        <h2>InSight Mars Weather</h2>
+        <div id="mars-weather">데이터를 불러오는 중...</div>
+      </section>
+    </div>
+
+    <script src="apod.js"></script>
+    <script src="neo.js"></script>
+    <!-- <script src="donki.js"></script> -->
+    <script src="epic.js"></script>
+    <script src="mars.js"></script>
+  </body>
+</html>

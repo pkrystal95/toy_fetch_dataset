@@ -1,0 +1,139 @@
+/* ===== 공통 스타일 ===== */
+body {
+  font-family: sans-serif;
+  background-color: #0b0c10;
+  color: #c5c6c7;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 20px;
+  background-color: #1f2833;
+  border-radius: 8px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 10px 0;
+}
+
+img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+/* ===== 카드형 리스트 공통 ===== */
+.image-list,
+.asteroid-list,
+.planet-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.image-card,
+.asteroid-card,
+.planet-card {
+  background-color: #1c1c1c;
+  padding: 10px;
+  width: 150px;
+  text-align: center;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.image-card img,
+.asteroid-card img,
+.planet-card img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 10px;
+  background-color: #c5c6c7;
+}
+
+.image-card:hover,
+.asteroid-card:hover,
+.planet-card:hover {
+  transform: scale(1.05);
+}
+
+/* ===== 상세 영역 공통 ===== */
+#detail,
+#asteroid-detail,
+#donki-events,
+#apod {
+  margin-top: 30px;
+  text-align: left;
+  background-color: #222;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+#detail img,
+#asteroid-detail img,
+#donki-events img,
+#apod img {
+  display: block;
+  margin: 10px auto;
+  max-width: 90%;
+  border-radius: 10px;
+}
+
+/* ===== EPIC 상세 이미지 영역 ===== */
+#detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#detail button {
+  margin: 5px;
+}
+
+/* ===== 버튼 공통 ===== */
+button {
+  padding: 5px 15px;
+  margin: 10px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  background-color: #45a29e;
+  color: white;
+  transition: background-color 0.2s;
+}
+
+button:hover {
+  background-color: #66c2b2;
+}
+
+/* ===== 태그/상태 표시 ===== */
+.type {
+  display: inline-block;
+  padding: 5px 10px;
+  margin: 5px;
+  border-radius: 15px;
+  color: white;
+}
+
+/* ===== 반응형 ===== */
+@media (max-width: 600px) {
+  .image-card,
+  .asteroid-card,
+  .planet-card {
+    width: 45%;
+  }
+
+  #detail {
+    flex-direction: column;
+  }
+}
