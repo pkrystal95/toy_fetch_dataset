@@ -2,60 +2,294 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>우주 종합 도감</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="container">
-      <h1>오늘의 우주 종합 도감</h1>
-
-      <!-- APOD -->
-      <section id="apod">
-        <p>APOD 데이터를 불러오는 중...</p>
-      </section>
-
-      <hr />
-
-      <!-- NeoWs -->
-      <section>
-        <h2>오늘 근지구 소행성(NEO)</h2>
-        <div class="asteroid-list" id="asteroid-list">
-          <p>데이터를 불러오는 중...</p>
-        </div>
-        <div id="asteroid-detail"></div>
-      </section>
-
-      <hr />
-
-      <!-- DONKI -->
-      <!-- <section>
-        <h2>최근 우주 날씨 이벤트(DONKI)</h2>
-        <div id="donki-events">
-          <p>데이터를 불러오는 중...</p>
-        </div>
-      </section> -->
-
-      <div class="container">
-        <h1>EPIC 이미지 갤러리</h1>
-        <div class="image-list" id="image-list"></div>
-        <div id="detail">
-          <button id="prev">◀ 이전</button>
-          <img id="main-img" src="" alt="EPIC 이미지" />
-          <button id="next">다음 ▶</button>
-          <div id="img-info" class="info"></div>
+    <div class="mw-header">
+      <div class="header-content">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/NASA_Meatball_Logo.svg/120px-NASA_Meatball_Logo.svg.png"
+          alt="NASA 로고"
+          class="header-logo"
+        />
+        <div class="header-text">
+          <h1>우주 종합 도감</h1>
+          <p class="header-subtitle">
+            NASA Open APIs를 활용한 실시간 우주 정보 위키
+          </p>
         </div>
       </div>
-
-      <section>
-        <h2>InSight Mars Weather</h2>
-        <div id="mars-weather">데이터를 불러오는 중...</div>
-      </section>
+      <div class="header-nav">
+        <a href="#apod" class="nav-link">APOD</a>
+        <a href="#neo" class="nav-link">NEO</a>
+        <a href="#epic" class="nav-link">EPIC</a>
+        <a href="#donki" class="nav-link">우주날씨</a>
+        <a href="#nasa-section" class="nav-link">이미지검색</a>
+      </div>
     </div>
 
+    <div class="mw-body">
+      <nav class="mw-sidebar" aria-label="위키 탐색">
+        <div class="sidebar-section">
+          <h2>목차</h2>
+          <ul>
+            <li><a href="#apod">오늘의 천체 사진 (APOD)</a></li>
+            <li><a href="#neo">근지구 소행성 (NEO)</a></li>
+            <li><a href="#epic">EPIC 이미지 갤러리</a></li>
+            <li><a href="#donki">우주 날씨 (DONKI)</a></li>
+            <li><a href="#nasa-section">NASA 이미지 라이브러리</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar-section">
+          <h2>관련 문서</h2>
+          <ul>
+            <li>
+              <a
+                href="https://ko.wikipedia.org/wiki/%EC%9A%B0%EC%A3%BC"
+                target="_blank"
+              >
+                우주 (위키백과)
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://ko.wikipedia.org/wiki/%EB%82%98%EC%82%AC"
+                target="_blank"
+              >
+                NASA (위키백과)
+              </a>
+            </li>
+            <li>
+              <a href="https://api.nasa.gov/" target="_blank">
+                NASA Open APIs
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-section">
+          <h2>실시간 통계</h2>
+          <div class="stats-box">
+            <div class="stat-item">
+              <span class="stat-number" id="total-asteroids">-</span>
+              <span class="stat-label">오늘의 소행성</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="hazardous-count">-</span>
+              <span class="stat-label">위험 소행성</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="epic-count">-</span>
+              <span class="stat-label">EPIC 이미지</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <main class="mw-content">
+        <div class="infobox">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg"
+            alt="지구 사진"
+            class="infobox-image"
+          />
+          <div class="infobox-content">
+            <h3>우주 종합 도감</h3>
+            <p>NASA의 다양한 오픈 API를 활용한 실시간 우주 정보 위키입니다.</p>
+            <hr />
+            <h4>주요 API</h4>
+            <ul>
+              <li><strong>APOD:</strong> 오늘의 천체 사진</li>
+              <li><strong>NeoWs:</strong> 근지구 소행성 정보</li>
+              <li><strong>EPIC:</strong> 지구 관측 이미지</li>
+              <li><strong>InSight:</strong> 화성 날씨 데이터</li>
+              <li><strong>DONKI:</strong> 우주 날씨 이벤트</li>
+            </ul>
+            <hr />
+            <p class="last-updated">
+              마지막 업데이트: <span id="last-update">-</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- APOD Section -->
+        <section id="apod" class="content-section">
+          <div class="section-header">
+            <h2>오늘의 천체 사진 (APOD)</h2>
+            <p class="section-description">
+              NASA에서 매일 제공하는 천체 사진과 설명
+            </p>
+          </div>
+          <div class="apod-content">
+            <div class="loading-spinner" id="apod-loading">
+              <div class="spinner"></div>
+              <p>APOD 데이터를 불러오는 중...</p>
+            </div>
+            <div id="apod-content" style="display: none"></div>
+          </div>
+        </section>
+
+        <!-- NeoWs Section -->
+        <section id="neo" class="content-section">
+          <div class="section-header">
+            <h2>근지구 소행성 (NEO)</h2>
+            <p class="section-description">
+              오늘 지구 근처를 지나가는 소행성들의 정보
+            </p>
+          </div>
+          <div class="neo-content">
+            <div class="loading-spinner" id="neo-loading">
+              <div class="spinner"></div>
+              <p>소행성 데이터를 불러오는 중...</p>
+            </div>
+            <div
+              class="asteroid-list"
+              id="asteroid-list"
+              style="display: none"
+            ></div>
+            <div id="asteroid-detail" class="detail-panel"></div>
+          </div>
+        </section>
+
+        <!-- EPIC Section -->
+        <section id="epic" class="content-section">
+          <div class="section-header">
+            <h2>EPIC 이미지 갤러리</h2>
+            <p class="section-description">
+              DSCOVR 위성에서 촬영한 지구 이미지들
+            </p>
+          </div>
+          <div class="epic-content">
+            <div class="loading-spinner" id="epic-loading">
+              <div class="spinner"></div>
+              <p>EPIC 이미지를 불러오는 중...</p>
+            </div>
+            <div class="image-list" id="image-list" style="display: none"></div>
+            <div id="detail" class="epic-detail">
+              <div class="epic-navigation">
+                <button id="prev" class="nav-btn">이전</button>
+                <button id="next" class="nav-btn">다음</button>
+              </div>
+              <img
+                id="main-img"
+                src=""
+                alt="EPIC 이미지"
+                class="main-epic-image"
+              />
+              <div id="img-info" class="epic-info"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DONKI Section -->
+        <section id="donki" class="content-section">
+          <div class="section-header">
+            <h2>우주 날씨 (DONKI)</h2>
+            <p class="section-description">
+              최근 7일간의 우주 날씨 이벤트와 태양 활동
+            </p>
+          </div>
+          <div class="donki-content">
+            <div class="loading-spinner" id="donki-loading">
+              <div class="spinner"></div>
+              <p>우주 날씨 데이터를 불러오는 중...</p>
+            </div>
+            <div
+              id="donki-events"
+              class="donki-events-list"
+              style="display: none"
+            ></div>
+          </div>
+        </section>
+
+        <!-- NASA Image Library Section -->
+        <section id="nasa-section" class="content-section">
+          <div class="section-header">
+            <h2>NASA 이미지 라이브러리 검색</h2>
+            <p class="section-description">
+              NASA의 방대한 이미지 컬렉션에서 원하는 이미지 검색
+            </p>
+          </div>
+          <div class="nasa-content">
+            <div id="nasa-search-bar" class="search-bar">
+              <input
+                type="text"
+                id="nasa-query"
+                placeholder="검색어를 입력하세요 (예: 화성, 달, 은하수)"
+                class="search-input"
+              />
+              <button id="nasa-search-btn" class="search-btn">검색</button>
+            </div>
+            <div id="nasa-results" class="nasa-results-grid">
+              <p class="search-placeholder">
+                검색어를 입력하고 검색 버튼을 클릭하세요.
+              </p>
+            </div>
+          </div>
+
+          <div id="nasa-detail" class="nasa-detail-modal">
+            <div class="modal-content">
+              <button id="nasa-close" class="modal-close" title="닫기">
+                ✖
+              </button>
+              <img
+                id="nasa-detail-img"
+                src=""
+                alt="상세 이미지"
+                class="modal-image"
+              />
+              <div class="modal-info">
+                <h3 id="nasa-detail-title"></h3>
+                <p id="nasa-detail-desc"></p>
+                <p id="nasa-detail-center" class="source-info"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="mw-footer">
+      <div class="footer-content">
+        <p>
+          &copy; 2024 우주 종합 도감. NASA Open APIs를 활용하여 제작되었습니다.
+        </p>
+        <p>
+          데이터 출처:
+          <a href="https://api.nasa.gov/" target="_blank">NASA Open APIs</a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      const apiKey = "ZldpALQePwmiIAIX5Z9F1JShHSc3WejVMfY8IG4K"; // 필요시 본인 API키로 교체
+
+      // 전역 변수들
+      let lastUpdateTime = new Date();
+
+      // 마지막 업데이트 시간 표시
+      function updateLastUpdateTime() {
+        const now = new Date();
+        lastUpdateTime = now;
+        document.getElementById("last-update").textContent =
+          now.toLocaleString("ko-KR");
+      }
+
+      // 초기 실행
+      updateLastUpdateTime();
+
+      // 1분마다 업데이트 시간 갱신
+      setInterval(updateLastUpdateTime, 60000);
+    </script>
+
+    <!-- 추가 스크립트들 -->
     <script src="apod.js"></script>
     <script src="neo.js"></script>
-    <!-- <script src="donki.js"></script> -->
     <script src="epic.js"></script>
-    <script src="mars.js"></script>
+    <script src="donki.js"></script>
+    <script src="nasa-search.js"></script>
   </body>
 </html>
