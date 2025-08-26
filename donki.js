@@ -68,7 +68,7 @@ async function fetchDONKI() {
       // 중복 제거
       const deduped = deduplicateEvents(results[index] || [], type);
       donkiData[type] = deduped;
-      donkiShowCount[type] = 10; // 기본 10개만 보여줌
+      donkiShowCount[type] = 5; // 기본 5개만 보여줌
     });
 
     loadingDiv.style.display = "none";
@@ -130,7 +130,7 @@ function displayDONKI() {
     const btn = document.getElementById(`donki-more-btn-${type}`);
     if (btn) {
       btn.onclick = function () {
-        donkiShowCount[type] += 10;
+        donkiShowCount[type] += 5;
         displayDONKI();
         // 스크롤 위치 유지 (더보기 누른 타입으로 이동)
         const listDiv = document.getElementById(`donki-type-list-${type}`);

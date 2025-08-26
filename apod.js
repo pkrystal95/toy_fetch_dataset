@@ -107,16 +107,16 @@ function displayAPOD() {
       // No image available
       mediaElement = `<div class="no-image-message">${
         currentLanguage === "ko"
-          ? "이미지를 불러올 수 없습니다."
+          ? "오늘은 이미지가 없네요ㅠㅠ"
           : "Unable to load image"
       }</div>`;
-      imageCheckInfo = `<div class="apod-image-check" style="color:#c00;font-size:0.95em;margin-top:0.5em;">
-        ${
-          currentLanguage === "ko"
-            ? "이미지 URL이 없습니다."
-            : "No image URL available."
-        }
-      </div>`;
+      // imageCheckInfo = `<div class="apod-image-check" style="color:#c00;font-size:0.95em;margin-top:0.5em;">
+      //   ${
+      //     currentLanguage === "ko"
+      //       ? "이미지 URL이 없습니다."
+      //       : "No image URL available."
+      //   }
+      // </div>`;
     }
   }
 
