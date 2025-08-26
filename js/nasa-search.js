@@ -163,53 +163,83 @@ function getRecentSearches() {
 
 // 최근 검색어 렌더링
 function renderRecentSearches() {
+  // 추천 검색어(태그)와 최근 검색어를 모두 보여주는 컨테이너를 nasa-search-tags로 통합
   let container = document.getElementById("nasa-search-tags");
   if (!container) {
-    // 검색창 아래에 삽입
+    // 검색창 바로 아래에 삽입
     const searchForm = document.getElementById("nasa-search-form");
     container = document.createElement("div");
-    container.id = "nasa-recent-searches";
-    container.className = "nasa-recent-searches";
+    container.id = "nasa-search-tags";
+    container.className = "nasa-search-tags";
     if (searchForm && searchForm.parentNode) {
-      // 태그 아래에 넣기
-      const tagDiv = document.getElementById("nasa-search-tags");
-      if (tagDiv && tagDiv.nextSibling) {
-        searchForm.parentNode.insertBefore(container, tagDiv.nextSibling);
-      } else if (tagDiv) {
-        searchForm.parentNode.appendChild(container);
-      } else {
-        searchForm.parentNode.insertBefore(container, searchForm.nextSibling);
-      }
+      searchForm.parentNode.insertBefore(container, searchForm.nextSibling);
     }
   }
 
-  const recent = getRecentSearches();
-  if (recent.length === 0) {
-    container.innerHTML = "";
-    container.style.display = "none";
-    return;
-  }
-  container.style.display = "block";
-  container.innerHTML = `
-    <div class="recent-searches-label">
-      ${currentLanguage === "ko" ? "최근 검색어" : "Recent Searches"}
+  // 추천 검색어(태그) 영역
+  const tagHtml = `
+    <div class="suggested-tags-label">
+      ${
+        typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+          ? "추천 검색어"
+          : "Suggested Searches"
+      }
     </div>
-    <div class="recent-searches-list">
-      ${recent
+    <div class="suggested-tags-list">
+      ${nasaTagList
         .map(
-          (term) =>
-            `<button class="recent-search-btn" data-term="${term}">${term}</button>`
+          (tag) =>
+            `<button class="nasa-tag-btn" data-term="${tag.en}">${
+              typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+                ? tag.ko
+                : tag.en
+            }</button>`
         )
         .join("")}
-      <button class="recent-search-clear" title="${
-        currentLanguage === "ko"
-          ? "최근 검색어 지우기"
-          : "Clear recent searches"
-      }">&times;</button>
     </div>
   `;
 
-  // 이벤트 리스너
+  // 최근 검색어 영역
+  const recent = getRecentSearches();
+  let recentHtml = "";
+  if (recent.length > 0) {
+    recentHtml = `
+      <div class="recent-searches-label">
+        ${
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "최근 검색어"
+            : "Recent Searches"
+        }
+      </div>
+      <div class="recent-searches-list">
+        ${recent
+          .map(
+            (term) =>
+              `<button class="recent-search-btn" data-term="${term}">${term}</button>`
+          )
+          .join("")}
+        <button class="recent-search-clear" title="${
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "최근 검색어 지우기"
+            : "Clear recent searches"
+        }">&times;</button>
+      </div>
+    `;
+  }
+
+  container.innerHTML = tagHtml + (recentHtml ? recentHtml : "");
+
+  // 태그 클릭 이벤트
+  const tagBtns = container.querySelectorAll(".nasa-tag-btn");
+  tagBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("nasa-search-input").value = btn.dataset.term;
+      currentPage = 1;
+      fetchNASAImages(btn.dataset.term);
+    });
+  });
+
+  // 최근 검색어 클릭 이벤트
   container.querySelectorAll(".recent-search-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.getElementById("nasa-search-input").value = btn.dataset.term;
@@ -217,6 +247,8 @@ function renderRecentSearches() {
       fetchNASAImages(btn.dataset.term);
     });
   });
+
+  // 최근 검색어 지우기 버튼
   const clearBtn = container.querySelector(".recent-search-clear");
   if (clearBtn) {
     clearBtn.addEventListener("click", () => {
@@ -226,41 +258,9 @@ function renderRecentSearches() {
   }
 }
 
-// 검색창 아래에 태그(추천 검색어) 렌더링
+// 검색창 아래에 태그(추천 검색어) 렌더링 (이제 renderRecentSearches에서 통합 렌더링하므로 이 함수는 빈 함수로 남김)
 function renderNasaSearchTags() {
-  // 검색창 아래에 태그를 넣을 div가 없으면 생성
-  let tagContainer = document.getElementById("nasa-search-tags");
-  if (!tagContainer) {
-    // 검색창 바로 아래에 삽입
-    const searchForm = document.getElementById("nasa-search-form");
-    tagContainer = document.createElement("div");
-    tagContainer.id = "nasa-search-tags";
-    tagContainer.className = "nasa-search-tags";
-    if (searchForm && searchForm.parentNode) {
-      searchForm.parentNode.insertBefore(tagContainer, searchForm.nextSibling);
-    }
-  }
-
-  // 태그 버튼들 생성
-  tagContainer.innerHTML = nasaTagList
-    .map(
-      (tag) =>
-        `<button class="nasa-tag-btn" data-term="${tag.en}">${
-          currentLanguage === "ko" ? tag.ko : tag.en
-        }</button>`
-    )
-    .join("");
-
-  // 태그 클릭 이벤트
-  const tagBtns = tagContainer.querySelectorAll(".nasa-tag-btn");
-  tagBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      // 태그 클릭 시 검색창에 값 입력 및 검색 실행
-      document.getElementById("nasa-search-input").value = btn.dataset.term;
-      currentPage = 1;
-      fetchNASAImages(btn.dataset.term);
-    });
-  });
+  // 통합 렌더링으로 대체됨
 }
 
 async function handleSearch(event) {
@@ -271,7 +271,7 @@ async function handleSearch(event) {
 
   if (!searchTerm) {
     alert(
-      currentLanguage === "ko"
+      typeof currentLanguage !== "undefined" && currentLanguage === "ko"
         ? "검색어를 입력해주세요."
         : "Please enter a search term."
     );
@@ -318,7 +318,7 @@ async function fetchNASAImages(searchTerm) {
     resultsDiv.innerHTML = `
       <div class="loading-spinner">
         ${
-          currentLanguage === "ko"
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
             ? "이미지를 검색하는 중..."
             : "Searching for images..."
         }
@@ -351,7 +351,7 @@ async function fetchNASAImages(searchTerm) {
     resultsDiv.innerHTML = `
       <div class="error-message">
         <p>${
-          currentLanguage === "ko"
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
             ? "이미지 검색 중 오류가 발생했습니다."
             : "Error occurred while searching for images."
         }</p>
@@ -387,7 +387,7 @@ function displaySearchResults() {
   resultsDiv.innerHTML = `
     <div class="search-results-header">
       <h4>${
-        currentLanguage === "ko"
+        typeof currentLanguage !== "undefined" && currentLanguage === "ko"
           ? `검색 결과: ${totalResults}개의 이미지`
           : `Search Results: ${totalResults} images`
       }</h4>
@@ -479,31 +479,41 @@ function displayNoResults(searchTerm) {
   resultsDiv.innerHTML = `
     <div class="no-data-message">
       <p>${
-        currentLanguage === "ko"
+        typeof currentLanguage !== "undefined" && currentLanguage === "ko"
           ? `"${searchTerm}"에 대한 검색 결과가 없습니다.`
           : `No search results found for "${searchTerm}".`
       }</p>
       <p>${
-        currentLanguage === "ko"
+        typeof currentLanguage !== "undefined" && currentLanguage === "ko"
           ? "다른 검색어를 시도해보세요."
           : "Try a different search term."
       }</p>
 
       <div class="suggestion-tags">
         <span class="suggestion-tag" onclick="searchTerm('space')">${
-          currentLanguage === "ko" ? "우주" : "Space"
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "우주"
+            : "Space"
         }</span>
         <span class="suggestion-tag" onclick="searchTerm('earth')">${
-          currentLanguage === "ko" ? "지구" : "Earth"
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "지구"
+            : "Earth"
         }</span>
         <span class="suggestion-tag" onclick="searchTerm('mars')">${
-          currentLanguage === "ko" ? "화성" : "Mars"
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "화성"
+            : "Mars"
         }</span>
         <span class="suggestion-tag" onclick="searchTerm('galaxy')">${
-          currentLanguage === "ko" ? "은하" : "Galaxy"
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "은하"
+            : "Galaxy"
         }</span>
         <span class="suggestion-tag" onclick="searchTerm('nebula')">${
-          currentLanguage === "ko" ? "성운" : "Nebula"
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "성운"
+            : "Nebula"
         }</span>
       </div>
     </div>
@@ -518,12 +528,15 @@ function createImageCard(item, index) {
   // 타이틀 숨김
   // const title = data.title || currentLanguage === "ko" ? "제목 없음" : "No Title";
   const description =
-    data.description || currentLanguage === "ko"
+    data.description ||
+    (typeof currentLanguage !== "undefined" && currentLanguage === "ko")
       ? "설명 없음"
       : "No Description";
   const date = data.date_created
     ? new Date(data.date_created).toLocaleDateString(
-        currentLanguage === "ko" ? "ko-KR" : "en-US"
+        typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+          ? "ko-KR"
+          : "en-US"
       )
     : "N/A";
   const center = data.center || "N/A";
@@ -579,14 +592,20 @@ function showImageDetail(index) {
   const links = item.links;
 
   const title =
-    data.title || currentLanguage === "ko" ? "제목 없음" : "No Title";
+    data.title ||
+    (typeof currentLanguage !== "undefined" && currentLanguage === "ko")
+      ? "제목 없음"
+      : "No Title";
   const description =
-    data.description || currentLanguage === "ko"
+    data.description ||
+    (typeof currentLanguage !== "undefined" && currentLanguage === "ko")
       ? "설명 없음"
       : "No Description";
   const date = data.date_created
     ? new Date(data.date_created).toLocaleDateString(
-        currentLanguage === "ko" ? "ko-KR" : "en-US",
+        typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+          ? "ko-KR"
+          : "en-US",
         {
           year: "numeric",
           month: "long",
@@ -610,14 +629,18 @@ function showImageDetail(index) {
     <div class="modal-meta">
       <div class="modal-meta-item">
         <span class="modal-meta-label">${
-          currentLanguage === "ko" ? "날짜" : "Date"
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "날짜"
+            : "Date"
         }</span>
         <span class="modal-meta-value">${date}</span>
       </div>
 
       <div class="modal-meta-item">
         <span class="modal-meta-label">${
-          currentLanguage === "ko" ? "센터" : "Center"
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "센터"
+            : "Center"
         }</span>
         <span class="modal-meta-value">${center}</span>
       </div>
@@ -627,7 +650,9 @@ function showImageDetail(index) {
           ? `
         <div class="modal-meta-item">
           <span class="modal-meta-label">${
-            currentLanguage === "ko" ? "위치" : "Location"
+            typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+              ? "위치"
+              : "Location"
           }</span>
           <span class="modal-meta-value">${location}</span>
         </div>
@@ -640,7 +665,9 @@ function showImageDetail(index) {
           ? `
         <div class="modal-meta-item">
           <span class="modal-meta-label">${
-            currentLanguage === "ko" ? "촬영자" : "Photographer"
+            typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+              ? "촬영자"
+              : "Photographer"
           }</span>
           <span class="modal-meta-value">${photographer}</span>
         </div>
@@ -653,7 +680,9 @@ function showImageDetail(index) {
           ? `
         <div class="modal-meta-item">
           <span class="modal-meta-label">${
-            currentLanguage === "ko" ? "키워드" : "Keywords"
+            typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+              ? "키워드"
+              : "Keywords"
           }</span>
           <span class="modal-meta-value">${keywords.join(", ")}</span>
         </div>
@@ -664,7 +693,11 @@ function showImageDetail(index) {
 
     <div class="modal-actions">
       <a href="${imageUrl}" target="_blank" class="nav-btn">
-        ${currentLanguage === "ko" ? "원본 이미지 보기" : "View Original Image"}
+        ${
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "원본 이미지 보기"
+            : "View Original Image"
+        }
       </a>
     </div>
   `;
