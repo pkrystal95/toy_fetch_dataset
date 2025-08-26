@@ -1,6 +1,8 @@
-// NASA 이미지 검색 기능
+// NASA 이미지 검색 기능 (페이지네이션 9개, 타이틀 숨김, 페이지네이션 스타일 수정)
 let searchResults = null;
 let currentFilter = "all";
+let currentPage = 1;
+const resultsPerPage = 9; // 9개씩 보여주기
 
 // 한국어 검색어를 영어로 변환하는 매핑
 const koreanToEnglish = {
@@ -132,6 +134,7 @@ async function handleSearch(event) {
   const englishSearchTerm = translateSearchTerm(searchTerm);
   console.log(`검색어 변환: "${searchTerm}" → "${englishSearchTerm}"`);
 
+  currentPage = 1; // 검색 시 첫 페이지로 초기화
   await fetchNASAImages(englishSearchTerm);
 }
 
@@ -206,41 +209,44 @@ async function fetchNASAImages(searchTerm) {
   }
 }
 
-// 검색 결과 표시
+// 검색 결과 표시 (페이지네이션 적용, 9개씩, 타이틀 숨김)
 function displaySearchResults() {
   if (!searchResults || searchResults.length === 0) return;
 
   const resultsDiv = document.getElementById("nasa-search-results");
 
+  // 필터 적용
+  let filteredResults = searchResults;
+  if (currentFilter !== "all") {
+    filteredResults = searchResults.filter((item) => {
+      const data = item.data[0];
+      return data.media_type === currentFilter;
+    });
+  }
+
+  // 페이지네이션 계산
+  const totalResults = filteredResults.length;
+  const totalPages = Math.ceil(totalResults / resultsPerPage);
+  if (currentPage > totalPages) currentPage = totalPages || 1;
+  const startIdx = (currentPage - 1) * resultsPerPage;
+  const endIdx = startIdx + resultsPerPage;
+  const pageResults = filteredResults.slice(startIdx, endIdx);
+
   resultsDiv.innerHTML = `
     <div class="search-results-header">
       <h3>${
         currentLanguage === "ko"
-          ? `검색 결과: ${searchResults.length}개의 이미지`
-          : `Search Results: ${searchResults.length} images`
+          ? `검색 결과: ${totalResults}개의 이미지`
+          : `Search Results: ${totalResults} images`
       }</h3>
-
-      <div class="search-filters">
-        <button class="filter-btn active" data-filter="all">
-          ${currentLanguage === "ko" ? "전체" : "All"}
-        </button>
-        <button class="filter-btn" data-filter="photograph">
-          ${currentLanguage === "ko" ? "사진" : "Photographs"}
-        </button>
-        <button class="filter-btn" data-filter="illustration">
-          ${currentLanguage === "ko" ? "일러스트" : "Illustrations"}
-        </button>
-        <button class="filter-btn" data-filter="diagram">
-          ${currentLanguage === "ko" ? "다이어그램" : "Diagrams"}
-        </button>
-      </div>
     </div>
 
-    <div class="nasa-results-grid">
-      ${searchResults
-        .map((item, index) => createImageCard(item, index))
+    <div class="nasa-results-grid nasa-results-grid-9">
+      ${pageResults
+        .map((item, index) => createImageCard(item, startIdx + index))
         .join("")}
     </div>
+    ${renderPagination(totalPages, currentPage)}
   `;
 
   // 필터 버튼 이벤트 리스너 추가
@@ -250,9 +256,68 @@ function displaySearchResults() {
       filterBtns.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       currentFilter = btn.dataset.filter;
-      filterResults();
+      currentPage = 1;
+      displaySearchResults();
     });
   });
+
+  // 페이지네이션 버튼 이벤트 리스너 추가
+  const pageBtns = document.querySelectorAll(".pagination-btn");
+  pageBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const page = parseInt(btn.dataset.page, 10);
+      if (!isNaN(page)) {
+        currentPage = page;
+        displaySearchResults();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  });
+}
+
+// 페이지네이션 렌더링 함수 (스타일 수정)
+function renderPagination(totalPages, currentPage) {
+  if (totalPages <= 1) return "";
+
+  let html = `<nav class="pagination-bar" aria-label="NASA image pagination"><ul class="pagination-list">`;
+
+  // 이전 버튼
+  html += `<li><button class="pagination-btn prev-btn" data-page="${
+    currentPage > 1 ? currentPage - 1 : 1
+  }" ${
+    currentPage === 1 ? "disabled" : ""
+  } aria-label="Previous">&lt;</button></li>`;
+
+  // 페이지 번호 (최대 7개만 표시, ... 처리)
+  let startPage = Math.max(1, currentPage - 3);
+  let endPage = Math.min(totalPages, currentPage + 3);
+
+  if (startPage > 1) {
+    html += `<li><button class="pagination-btn" data-page="1">1</button></li>`;
+    if (startPage > 2) html += `<li class="pagination-ellipsis">…</li>`;
+  }
+
+  for (let i = startPage; i <= endPage; i++) {
+    html += `<li><button class="pagination-btn${
+      i === currentPage ? " active" : ""
+    }" data-page="${i}">${i}</button></li>`;
+  }
+
+  if (endPage < totalPages) {
+    if (endPage < totalPages - 1)
+      html += `<li class="pagination-ellipsis">…</li>`;
+    html += `<li><button class="pagination-btn" data-page="${totalPages}">${totalPages}</button></li>`;
+  }
+
+  // 다음 버튼
+  html += `<li><button class="pagination-btn next-btn" data-page="${
+    currentPage < totalPages ? currentPage + 1 : totalPages
+  }" ${
+    currentPage === totalPages ? "disabled" : ""
+  } aria-label="Next">&gt;</button></li>`;
+
+  html += `</ul></nav>`;
+  return html;
 }
 
 // 검색 결과 없음 표시
@@ -293,13 +358,13 @@ function displayNoResults(searchTerm) {
   `;
 }
 
-// 이미지 카드 생성
+// 이미지 카드 생성 (타이틀 숨김)
 function createImageCard(item, index) {
   const data = item.data[0];
   const links = item.links;
 
-  const title =
-    data.title || currentLanguage === "ko" ? "제목 없음" : "No Title";
+  // 타이틀 숨김
+  // const title = data.title || currentLanguage === "ko" ? "제목 없음" : "No Title";
   const description =
     data.description || currentLanguage === "ko"
       ? "설명 없음"
@@ -317,10 +382,11 @@ function createImageCard(item, index) {
   return `
     <div class="nasa-card" onclick="showImageDetail(${index})">
       <div class="nasa-card-image">
-        <img src="${imageUrl}" alt="${title}" loading="lazy" onerror="this.style.display='none';">
+        <img src="${imageUrl}" alt="" loading="lazy" onerror="this.style.display='none';">
       </div>
       <div class="nasa-card-content">
-        <h4 class="nasa-card-title">${title}</h4>
+        <!-- 타이틀 숨김 -->
+        <!--<h4 class="nasa-card-title">${""}</h4>-->
         <p class="nasa-card-date">${date}</p>
         <p class="nasa-card-center">${center}</p>
         ${
@@ -338,28 +404,15 @@ function createImageCard(item, index) {
 // 검색어로 검색 실행
 function searchTerm(term) {
   document.getElementById("nasa-search-input").value = term;
+  currentPage = 1;
   fetchNASAImages(term);
 }
 
-// 결과 필터링
+// 결과 필터링 (페이지네이션 반영)
 function filterResults() {
   if (!searchResults) return;
-
-  let filteredResults = searchResults;
-
-  if (currentFilter !== "all") {
-    filteredResults = searchResults.filter((item) => {
-      const data = item.data[0];
-      return data.media_type === currentFilter;
-    });
-  }
-
-  const grid = document.querySelector(".nasa-results-grid");
-  if (grid) {
-    grid.innerHTML = filteredResults
-      .map((item, index) => createImageCard(item, index))
-      .join("");
-  }
+  currentPage = 1;
+  displaySearchResults();
 }
 
 // 이미지 상세 정보 모달 표시
@@ -398,10 +451,6 @@ function showImageDetail(index) {
 
   modalContent.innerHTML = `
     <img src="${imageUrl}" alt="${title}" class="modal-image">
-
-    <h3 class="modal-title">${title}</h3>
-
-    <p class="modal-description">${description}</p>
 
     <div class="modal-meta">
       <div class="modal-meta-item">

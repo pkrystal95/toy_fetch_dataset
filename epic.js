@@ -1,42 +1,68 @@
-// EPIC (Earth Polychromatic Imaging Camera) 데이터 가져오기
-let epicData = null;
-let currentImageIndex = 0;
+// EPIC 이미지 갤러리 - index.html의 element 구조에 맞게 수정
 
+let epicData = [];
+let currentEpicIndex = 0;
+
+// fetchEPIC: EPIC API에서 이미지 데이터 가져오기
 async function fetchEPIC() {
   const loadingDiv = document.querySelector("#epic .loading-spinner");
   const contentDiv = document.getElementById("epic-content");
+  const imagesGrid = document.getElementById("epic-images");
+  const detailDiv = document.getElementById("epic-detail");
 
   try {
-    // EPIC API 엔드포인트 수정 - 'imgaes' -> 'images'
-    const res = await fetch(
-      `https://api.nasa.gov/EPIC/api/natural/images?api_key=${apiKey}`
-    );
+    // 로딩 표시
+    loadingDiv.style.display = "block";
+    contentDiv.style.display = "none";
+    imagesGrid.innerHTML = "";
+    detailDiv.style.display = "none";
+    detailDiv.innerHTML = "";
 
-    if (!res.ok) {
-      throw new Error(`HTTP error! status: ${res.status}`);
+    // 데이터 요청
+    const res = await fetch(
+      `https://api.nasa.gov/EPIC/api/natural?api_key=${apiKey}`
+    );
+    epicData = await res.json();
+
+    // 최신 10장만 사용
+    const showData = epicData.slice(0, 10);
+
+    // 이미지 카드 렌더링
+    showData.forEach((item, i) => {
+      const date = item.date.split(" ")[0].replace(/-/g, "/");
+      const imageUrl = `https://epic.gsfc.nasa.gov/archive/natural/${date}/png/${item.image}.png`;
+
+      const card = document.createElement("div");
+      card.className = "epic-image-card";
+      card.innerHTML = `
+        <img src="${imageUrl}" alt="${item.identifier}" loading="lazy">
+        <div class="epic-image-date">${item.date.split(" ")[0]}</div>
+      `;
+      card.addEventListener("click", () => showEpicDetail(i));
+      imagesGrid.appendChild(card);
+    });
+
+    // 첫 이미지 상세보기
+    if (showData.length > 0) {
+      showEpicDetail(0);
     }
 
-    epicData = await res.json();
-    console.log("EPIC data loaded:", epicData.length, "images");
+    // 통계 업데이트
+    updateStats && updateStats("epic", showData.length);
 
-    // 로딩 숨기기
+    // 로딩 숨기고 컨텐츠 표시
     loadingDiv.style.display = "none";
     contentDiv.style.display = "block";
-
-    // EPIC 이미지 표시
-    displayEPIC();
-
-    // 통계 업데이트
-    updateStats("epic", epicData.length);
   } catch (err) {
     console.error("EPIC fetch error:", err);
     loadingDiv.style.display = "none";
-    contentDiv.innerHTML = `
+    contentDiv.style.display = "block";
+    document.getElementById("epic-images").innerHTML = `
       <div class="error-message">
         <p>${
-          currentLanguage === "ko"
-            ? "EPIC 이미지 데이터를 불러오는 중 오류가 발생했습니다."
-            : "Error occurred while loading EPIC image data."
+          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+            ? "EPIC 데이터를 불러오는 중 오류가 발생했습니다."
+            : "Error occurred while loading EPIC data."
         }</p>
         <p>${err.message}</p>
       </div>
@@ -44,230 +70,80 @@ async function fetchEPIC() {
   }
 }
 
-function displayEPIC() {
-  if (!epicData || epicData.length === 0) {
-    document.getElementById("epic-images").innerHTML = `
-      <div class="no-data-message">
-        <p>${
-          currentLanguage === "ko"
-            ? "EPIC 이미지를 불러올 수 없습니다."
-            : "Unable to load EPIC images."
-        }</p>
-      </div>
-    `;
-    return;
-  }
+// 상세보기 패널 표시
+function showEpicDetail(index) {
+  currentEpicIndex = index;
+  const item = epicData[index];
+  if (!item) return;
 
-  const imagesDiv = document.getElementById("epic-images");
-
-  imagesDiv.innerHTML = epicData
-    .map((image, index) => createImageCard(image, index))
-    .join("");
-
-  // 첫 번째 이미지 상세 정보 표시
-  if (epicData.length > 0) {
-    showDetail(0);
-  }
-}
-
-function createImageCard(image, index) {
-  const date = new Date(image.date);
-  const formattedDate = date.toLocaleDateString(
-    currentLanguage === "ko" ? "ko-KR" : "en-US",
-    {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }
-  );
-
-  // EPIC 이미지 URL 생성 - 올바른 형식으로 수정
-  const imageUrl = `https://epic.gsfc.nasa.gov/archive/natural/${date.getFullYear()}/${String(
-    date.getMonth() + 1
-  ).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}/png/${
-    image.image
-  }.png`;
-
-  return `
-    <div class="image-card" onclick="showDetail(${index})">
-      <div class="image-card-image">
-        <img src="${imageUrl}" alt="${
-    image.caption
-  }" loading="lazy" onerror="this.style.display='none'; console.error('EPIC image failed to load:', imageUrl);">
-      </div>
-      <div class="epic-card-info">
-        <h4>${image.caption}</h4>
-        <p class="epic-date">${formattedDate}</p>
-        <p class="epic-coordinates">${
-          currentLanguage === "ko" ? "위도:" : "Lat:"
-        } ${image.centroid_coordinates.lat.toFixed(2)}°, ${
-    currentLanguage === "ko" ? "경도:" : "Lon:"
-  } ${image.centroid_coordinates.lon.toFixed(2)}°</p>
-      </div>
-    </div>
-  `;
-}
-
-function showDetail(index) {
-  if (!epicData || !epicData[index]) return;
-
-  currentImageIndex = index;
-  const image = epicData[index];
   const detailDiv = document.getElementById("epic-detail");
-  const date = new Date(image.date);
+  const imagesGrid = document.getElementById("epic-images");
+  detailDiv.style.display = "block";
 
-  // EPIC 이미지 URL 생성 - 올바른 형식으로 수정
-  const imageUrl = `https://epic.gsfc.nasa.gov/archive/natural/${date.getFullYear()}/${String(
-    date.getMonth() + 1
-  ).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}/png/${
-    image.image
-  }.png`;
+  const date = item.date.split(" ")[0].replace(/-/g, "/");
+  const imageUrl = `https://epic.gsfc.nasa.gov/archive/natural/${date}/png/${item.image}.png`;
+
+  // 언어별 텍스트
+  const shotDateLabel =
+    typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+      ? "촬영일"
+      : "Date";
+  const coordLabel =
+    typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+      ? "중심 좌표"
+      : "Centroid Coordinates";
+  const latLabel =
+    typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+      ? "위도"
+      : "Lat";
+  const lonLabel =
+    typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+      ? "경도"
+      : "Lon";
+  const prevText =
+    typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+      ? "이전"
+      : "Prev";
+  const nextText =
+    typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+      ? "다음"
+      : "Next";
 
   detailDiv.innerHTML = `
-    <img src="${imageUrl}" alt="${
-    image.caption
-  }" class="epic-detail-image" onerror="this.style.display='none'; console.error('EPIC detail image failed to load:', imageUrl);">
-    
-    <h3>${image.caption}</h3>
-    
-    <div class="meta-grid">
-      <div class="meta-item">
-        <span class="meta-label">${
-          currentLanguage === "ko" ? "날짜" : "Date"
-        }</span>
-        <div class="meta-value">${date.toLocaleDateString(
-          currentLanguage === "ko" ? "ko-KR" : "en-US",
-          {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-            weekday: "long",
-          }
-        )}</div>
-      </div>
-      
-      <div class="meta-item">
-        <span class="meta-label">${
-          currentLanguage === "ko" ? "시간" : "Time"
-        }</span>
-        <div class="meta-value">${date.toLocaleTimeString(
-          currentLanguage === "ko" ? "ko-KR" : "en-US",
-          {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-          }
-        )}</div>
-      </div>
-      
-      <div class="meta-item">
-        <span class="meta-label">${
-          currentLanguage === "ko" ? "위도" : "Latitude"
-        }</span>
-        <div class="meta-value">${image.centroid_coordinates.lat.toFixed(
-          4
-        )}°</div>
-      </div>
-      
-      <div class="meta-item">
-        <span class="meta-label">${
-          currentLanguage === "ko" ? "경도" : "Longitude"
-        }</span>
-        <div class="meta-value">${image.centroid_coordinates.lon.toFixed(
-          4
-        )}°</div>
-      </div>
-      
-      <div class="meta-item">
-        <span class="meta-label">${
-          currentLanguage === "ko" ? "DSCOVR 거리" : "DSCOVR Distance"
-        }</span>
-        <div class="meta-value">${image.dscovr_j2000_position.x.toFixed(
-          2
-        )}, ${image.dscovr_j2000_position.y.toFixed(
-    2
-  )}, ${image.dscovr_j2000_position.z.toFixed(2)} km</div>
-      </div>
-      
-      <div class="meta-item">
-        <span class="meta-label">${
-          currentLanguage === "ko" ? "달 거리" : "Lunar Distance"
-        }</span>
-        <div class="meta-value">${image.lunar_j2000_position.x.toFixed(
-          2
-        )}, ${image.lunar_j2000_position.y.toFixed(
-    2
-  )}, ${image.lunar_j2000_position.z.toFixed(2)} km</div>
-      </div>
-      
-      <div class="meta-item">
-        <span class="meta-label">${
-          currentLanguage === "ko" ? "태양 거리" : "Sun Distance"
-        }</span>
-        <div class="meta-value">${image.sun_j2000_position.x.toFixed(
-          2
-        )}, ${image.sun_j2000_position.y.toFixed(
-    2
-  )}, ${image.sun_j2000_position.z.toFixed(2)} km</div>
-      </div>
+    <div class="epic-detail-image-wrap">
+      <img class="epic-detail-image" src="${imageUrl}" alt="${item.identifier}">
     </div>
-    
-    <div class="navigation-buttons">
-      <button class="nav-btn prev-btn" onclick="navigateImage(-1)" ${
-        currentImageIndex === 0 ? "disabled" : ""
-      }>
-        ${currentLanguage === "ko" ? "이전" : "Previous"}
-      </button>
-      
-      <span class="image-counter">
-        ${currentImageIndex + 1} / ${epicData.length}
-      </span>
-      
-      <button class="nav-btn next-btn" onclick="navigateImage(1)" ${
-        currentImageIndex === epicData.length - 1 ? "disabled" : ""
-      }>
-        ${currentLanguage === "ko" ? "다음" : "Next"}
-      </button>
+    <div class="epic-detail-info">
+      <h3>${item.identifier}</h3>
+      <p>${item.caption}</p>
+      <p><strong>${shotDateLabel}:</strong> ${item.date}</p>
+      <p><strong>${coordLabel}:</strong> ${latLabel} ${
+    item.centroid_coordinates.lat
+  }, ${lonLabel} ${item.centroid_coordinates.lon}</p>
+      <div class="epic-detail-nav">
+        <button id="epic-prev-btn" ${
+          index === 0 ? "disabled" : ""
+        }>${prevText}</button>
+        <span>${index + 1} / ${Math.min(epicData.length, 10)}</span>
+        <button id="epic-next-btn" ${
+          index >= Math.min(epicData.length, 10) - 1 ? "disabled" : ""
+        }>${nextText}</button>
+      </div>
     </div>
   `;
 
-  detailDiv.style.display = "block";
-  updateNavigationButtons();
+  // 버튼 이벤트
+  document.getElementById("epic-prev-btn").onclick = () => {
+    if (currentEpicIndex > 0) showEpicDetail(currentEpicIndex - 1);
+  };
+  document.getElementById("epic-next-btn").onclick = () => {
+    if (currentEpicIndex < Math.min(epicData.length, 10) - 1)
+      showEpicDetail(currentEpicIndex + 1);
+  };
+
+  // 스크롤 상세로 이동(모바일 대응)
+  detailDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function navigateImage(direction) {
-  const newIndex = currentImageIndex + direction;
-
-  if (newIndex >= 0 && newIndex < epicData.length) {
-    showDetail(newIndex);
-  }
-}
-
-function updateNavigationButtons() {
-  const prevBtn = document.querySelector(".prev-btn");
-  const nextBtn = document.querySelector(".next-btn");
-
-  if (prevBtn) {
-    prevBtn.disabled = currentImageIndex === 0;
-  }
-
-  if (nextBtn) {
-    nextBtn.disabled = currentImageIndex === epicData.length - 1;
-  }
-}
-
-// 통계 업데이트
-function updateStats(type, count) {
-  const countElement = document.getElementById(`${type}-count`);
-  if (countElement) {
-    countElement.textContent = count;
-  }
-}
-
-// 전역 함수로 노출 (언어 전환 시 호출)
-window.displayEPIC = displayEPIC;
-
-// 초기 실행
-document.addEventListener("DOMContentLoaded", () => {
-  fetchEPIC();
-});
+// 페이지 로드시 실행
+document.addEventListener("DOMContentLoaded", fetchEPIC);
