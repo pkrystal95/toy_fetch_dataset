@@ -1,254 +1,439 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>🚀UNIVERSITY🪐</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <header>
-        <div class="container">
-            <div class="header-content">
-                <div class="header-text">
-                    <h1 data-ko="우주 종합 도감" data-en="Space Encyclopedia">🚀UNIVERSITY🪐</h1>
-                    <p class="header-subtitle" data-ko="NASA Open APIs를 활용한 우주 정보 데이터베이스" data-en="Real-time space information database using NASA Open APIs">NASA Open APIs를 활용한 우주 정보 데이터베이스</p>
-                </div>
-                <div class="header-controls">
-                    <!-- <button class="language-btn" onclick="toggleLanguage()">
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="shadow-sm">
+      <div class="container">
+        <div class="header-content">
+          <div class="header-text">
+            <h1 data-ko="우주 종합 도감" data-en="Space Encyclopedia">
+              🚀UNIVERSITY🪐
+            </h1>
+            <p
+              class="header-subtitle"
+              data-ko="NASA Open APIs를 활용한 우주 정보 데이터베이스"
+              data-en="Real-time space information database using NASA Open APIs"
+            >
+              NASA Open APIs를 활용한 우주 정보 데이터베이스
+            </p>
+          </div>
+          <div class="header-controls">
+            <!-- <button class="language-btn" onclick="toggleLanguage()">
                         <span class="current-lang">한국어</span> / <span class="other-lang">English</span>
                     </button> -->
-                    <nav class="header-nav">
-                        <a href="#apod" data-ko="오늘의 천체 사진" data-en="Today's Space Photo">오늘의 천체 사진</a>
-                        <a href="#neo" data-ko="근지구 소행성" data-en="Near-Earth Objects">근지구 소행성</a>
-                        <a href="#epic" data-ko="지구 사진" data-en="Earth Photos">지구 사진</a>
-                        <a href="#donki" data-ko="우주 날씨" data-en="Space Weather">우주 날씨</a>
-                        <a href="#nasa-search" data-ko="이미지 검색" data-en="Image Search">이미지 검색</a>
-                    </nav>
-                </div>
-            </div>
+            <nav class="header-nav">
+              <a
+                href="#apod"
+                data-ko="오늘의 천체 사진"
+                data-en="Today's Space Photo"
+                >오늘의 천체 사진</a
+              >
+              <a
+                href="#neo"
+                data-ko="근지구 소행성"
+                data-en="Near-Earth Objects"
+                >근지구 소행성</a
+              >
+              <a href="#epic" data-ko="지구 사진" data-en="Earth Photos"
+                >지구 사진</a
+              >
+              <a href="#donki" data-ko="우주 날씨" data-en="Space Weather"
+                >우주 날씨</a
+              >
+              <a
+                href="#nasa-search"
+                data-ko="이미지 검색"
+                data-en="Image Search"
+                >이미지 검색</a
+              >
+            </nav>
+          </div>
         </div>
+      </div>
     </header>
 
     <main class="container">
-        <aside class="sidebar">
-            <div class="sidebar-section">
-                <h3 data-ko="통계 정보" data-en="Statistics">통계 정보</h3>
-                <div class="stats-box">
-                    <h4>APOD</h4>
-                    <p id="apod-count">-</p>
-                </div>
-                <div class="stats-box">
-                    <h4 data-ko="근지구 소행성" data-en="Near-Earth Objects">근지구 소행성</h4>
-                    <p id="neo-count">-</p>
-                </div>
-                <div class="stats-box">
-                    <h4 data-ko="EPIC 이미지" data-en="EPIC Images">EPIC 이미지</h4>
-                    <p id="epic-count">-</p>
-                </div>
-                <div class="stats-box">
-                    <h4 data-ko="우주 날씨 이벤트" data-en="Space Weather Events">우주 날씨 이벤트</h4>
-                    <p id="donki-count">-</p>
-                </div>
-            </div>
-            
-            <div class="sidebar-section">
-                <h3>NASA Open APIs</h3>
-                <a href="https://api.nasa.gov/" target="_blank" data-ko="API 문서" data-en="API Documentation">API 문서</a>
-                <a href="https://api.nasa.gov/planetary/apod" target="_blank" data-ko="APOD API" data-en="APOD API">APOD API</a>
-                <a href="https://api.nasa.gov/neo/rest/v1/feed" target="_blank" data-ko="NeoWs API" data-en="NeoWs API">NeoWs API</a>
-                <a href="https://api.nasa.gov/EPIC/api" target="_blank" data-ko="EPIC API" data-en="EPIC API">EPIC API</a>
-                <a href="https://api.nasa.gov/DONKI" target="_blank" data-ko="DONKI API" data-en="DONKI API">DONKI API</a>
-                <a href="https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf" target="_blank" data-ko="NASA Images API" data-en="NASA Images API">NASA Images API</a>
-            </div>
-            
-            <div class="sidebar-section">
-                <h3 data-ko="마지막 업데이트" data-en="Last Updated">마지막 업데이트</h3>
-                <p id="last-updated">-</p>
-            </div>
-        </aside>
-
-        <div class="content">
-            <!-- NASA Search Section -->
-            <section id="nasa-search" class="content-section">
-              <div class="section-header">
-                  <h2 data-ko="NASA 이미지 라이브러리" data-en="NASA Image Library">NASA 이미지 라이브러리</h2>
-                  <p class="section-description" data-ko="NASA의 방대한 이미지 컬렉션 검색" data-en="Search NASA's vast image collection">NASA의 방대한 이미지 컬렉션 검색</p>
-              </div>
-              <div class="section-content">
-                  <div class="search-container">
-                      <form class="search-form" id="nasa-search-form">
-                          <input type="text" class="search-input" id="nasa-search-input" 
-                                  data-ko-placeholder="검색어를 입력하세요" 
-                                  data-en-placeholder="Enter search terms (Korean supported)" 
-                                  placeholder="검색어를 입력하세요" required>
-                          <button type="submit" class="search-btn" data-ko="검색" data-en="Search">검색</button>
-                      </form>
-                      <div id="nasa-search-results"></div>
-                  </div>
-              </div>
-          </section>
-
-            <!-- APOD Section -->
-            <section id="apod" class="content-section">
-                <div class="section-header">
-                    <h2 data-ko="오늘의 천체 사진 (APOD)" data-en="Astronomy Picture of the Day (APOD)">오늘의 천체 사진 (APOD)</h2>
-                    <p class="section-description" data-ko="NASA에서 매일 제공하는 천체 사진과 설명" data-en="Daily celestial photos and explanations provided by NASA">NASA에서 매일 제공하는 천체 사진과 설명</p>
-                </div>
-                <div class="section-content">
-                    <div class="loading-spinner" data-ko="데이터를 불러오는 중..." data-en="Loading data...">데이터를 불러오는 중...</div>
-                    <div id="apod-content" style="display: none;"></div>
-                </div>
-            </section>
-
-            <!-- NEO Section -->
-            <section id="neo" class="content-section">
-                <div class="section-header">
-                    <h2 data-ko="근지구 소행성 (NEO)" data-en="Near-Earth Objects (NEO)">근지구 소행성 (NEO)</h2>
-                    <p class="section-description" data-ko="지구 근처를 지나가는 소행성 정보" data-en="Information about asteroids passing near Earth">지구 근처를 지나가는 소행성 정보</p>
-                </div>
-                <div class="section-content">
-                    <div class="loading-spinner" data-ko="데이터를 불러오는 중..." data-en="Loading data...">데이터를 불러오는 중...</div>
-                    <div id="neo-content" style="display: none;"></div>
-                    <div id="neo-detail" class="detail-panel"></div>
-                </div>
-            </section>
-
-            <!-- EPIC Section -->
-            <section id="epic" class="content-section">
-                <div class="section-header">
-                    <h2 data-ko="EPIC 이미지 갤러리" data-en="EPIC Image Gallery">EPIC 이미지 갤러리</h2>
-                    <p class="section-description" data-ko="지구 정지 궤도에서 촬영한 지구 사진들" data-en="Earth photos taken from geostationary orbit">지구 정지 궤도에서 촬영한 지구 사진들</p>
-                </div>
-                <div class="section-content">
-                    <div class="loading-spinner" data-ko="데이터를 불러오는 중..." data-en="Loading data...">데이터를 불러오는 중...</div>
-                    <div id="epic-content" style="display: none;">
-                        <div id="epic-images" class="image-grid"></div>
-                        <div id="epic-detail" class="epic-detail" style="display: none;"></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- DONKI Section -->
-            <section id="donki" class="content-section">
-                <div class="section-header">
-                    <h2 data-ko="우주 날씨 (DONKI)" data-en="Space Weather (DONKI)">우주 날씨 (DONKI)</h2>
-                    <p class="section-description" data-ko="태양 활동과 우주 날씨 이벤트 정보" data-en="Solar activity and space weather event information">태양 활동과 우주 날씨 이벤트 정보</p>
-                </div>
-                <div class="section-content">
-                    <div class="loading-spinner" data-ko="데이터를 불러오는 중..." data-en="Loading data...">데이터를 불러오는 중...</div>
-                    <div id="donki-content" style="display: none;"></div>
-                </div>
-            </section>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <h3 data-ko="통계 정보" data-en="Statistics">통계 정보</h3>
+          <div class="stats-box">
+            <h4>APOD</h4>
+            <p id="apod-count">-</p>
+          </div>
+          <div class="stats-box">
+            <h4 data-ko="근지구 소행성" data-en="Near-Earth Objects">
+              근지구 소행성
+            </h4>
+            <p id="neo-count">-</p>
+          </div>
+          <div class="stats-box">
+            <h4 data-ko="EPIC 이미지" data-en="EPIC Images">EPIC 이미지</h4>
+            <p id="epic-count">-</p>
+          </div>
+          <div class="stats-box">
+            <h4 data-ko="우주 날씨 이벤트" data-en="Space Weather Events">
+              우주 날씨 이벤트
+            </h4>
+            <p id="donki-count">-</p>
+          </div>
         </div>
+
+        <div class="sidebar-section">
+          <h3>NASA Open APIs</h3>
+          <a
+            href="https://api.nasa.gov/"
+            target="_blank"
+            data-ko="API 문서"
+            data-en="API Documentation"
+            >API 문서</a
+          >
+          <a
+            href="https://api.nasa.gov/planetary/apod"
+            target="_blank"
+            data-ko="APOD API"
+            data-en="APOD API"
+            >APOD API</a
+          >
+          <a
+            href="https://api.nasa.gov/neo/rest/v1/feed"
+            target="_blank"
+            data-ko="NeoWs API"
+            data-en="NeoWs API"
+            >NeoWs API</a
+          >
+          <a
+            href="https://api.nasa.gov/EPIC/api"
+            target="_blank"
+            data-ko="EPIC API"
+            data-en="EPIC API"
+            >EPIC API</a
+          >
+          <a
+            href="https://api.nasa.gov/DONKI"
+            target="_blank"
+            data-ko="DONKI API"
+            data-en="DONKI API"
+            >DONKI API</a
+          >
+          <a
+            href="https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf"
+            target="_blank"
+            data-ko="NASA Images API"
+            data-en="NASA Images API"
+            >NASA Images API</a
+          >
+        </div>
+
+        <div class="sidebar-section">
+          <h3 data-ko="마지막 업데이트" data-en="Last Updated">
+            마지막 업데이트
+          </h3>
+          <p id="last-updated">-</p>
+        </div>
+      </aside>
+
+      <div class="content">
+        <!-- NASA Search Section -->
+        <section id="nasa-search" class="content-section">
+          <div class="section-header">
+            <h2 data-ko="NASA 이미지 라이브러리" data-en="NASA Image Library">
+              NASA 이미지 라이브러리
+            </h2>
+            <p
+              class="section-description"
+              data-ko="NASA의 방대한 이미지 컬렉션 검색"
+              data-en="Search NASA's vast image collection"
+            >
+              NASA의 방대한 이미지 컬렉션 검색
+            </p>
+          </div>
+          <div class="section-content">
+            <div class="search-container">
+              <form class="search-form" id="nasa-search-form">
+                <input
+                  type="text"
+                  class="search-input"
+                  id="nasa-search-input"
+                  data-ko-placeholder="검색어를 입력하세요"
+                  data-en-placeholder="Enter search terms (Korean supported)"
+                  placeholder="검색어를 입력하세요"
+                  required
+                />
+                <button
+                  type="submit"
+                  class="search-btn"
+                  data-ko="검색"
+                  data-en="Search"
+                >
+                  검색
+                </button>
+              </form>
+              <div id="nasa-search-results"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- APOD Section -->
+        <section id="apod" class="content-section">
+          <div class="section-header">
+            <h2
+              data-ko="오늘의 천체 사진 (APOD)"
+              data-en="Astronomy Picture of the Day (APOD)"
+            >
+              오늘의 천체 사진 (APOD)
+            </h2>
+            <p
+              class="section-description"
+              data-ko="NASA에서 매일 제공하는 천체 사진과 설명"
+              data-en="Daily celestial photos and explanations provided by NASA"
+            >
+              NASA에서 매일 제공하는 천체 사진과 설명
+            </p>
+          </div>
+          <div class="section-content">
+            <div
+              class="loading-spinner"
+              data-ko="데이터를 불러오는 중..."
+              data-en="Loading data..."
+            >
+              데이터를 불러오는 중...
+            </div>
+            <div id="apod-content" style="display: none"></div>
+          </div>
+        </section>
+
+        <!-- NEO Section -->
+        <section id="neo" class="content-section">
+          <div class="section-header">
+            <h2
+              data-ko="근지구 소행성 (NEO)"
+              data-en="Near-Earth Objects (NEO)"
+            >
+              근지구 소행성 (NEO)
+            </h2>
+            <p
+              class="section-description"
+              data-ko="지구 근처를 지나가는 소행성 정보"
+              data-en="Information about asteroids passing near Earth"
+            >
+              지구 근처를 지나가는 소행성 정보
+            </p>
+          </div>
+          <div class="section-content">
+            <div
+              class="loading-spinner"
+              data-ko="데이터를 불러오는 중..."
+              data-en="Loading data..."
+            >
+              데이터를 불러오는 중...
+            </div>
+            <div id="neo-content" style="display: none"></div>
+            <div id="neo-detail" class="detail-panel"></div>
+          </div>
+        </section>
+
+        <!-- EPIC Section -->
+        <section id="epic" class="content-section">
+          <div class="section-header">
+            <h2 data-ko="EPIC 이미지 갤러리" data-en="EPIC Image Gallery">
+              EPIC 이미지 갤러리
+            </h2>
+            <p
+              class="section-description"
+              data-ko="지구 정지 궤도에서 촬영한 지구 사진들"
+              data-en="Earth photos taken from geostationary orbit"
+            >
+              지구 정지 궤도에서 촬영한 지구 사진들
+            </p>
+          </div>
+          <div class="section-content">
+            <div
+              class="loading-spinner"
+              data-ko="데이터를 불러오는 중..."
+              data-en="Loading data..."
+            >
+              데이터를 불러오는 중...
+            </div>
+            <div id="epic-content" style="display: none">
+              <div id="epic-images" class="image-grid"></div>
+              <div
+                id="epic-detail"
+                class="epic-detail"
+                style="display: none"
+              ></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DONKI Section -->
+        <section id="donki" class="content-section">
+          <div class="section-header">
+            <h2 data-ko="우주 날씨 (DONKI)" data-en="Space Weather (DONKI)">
+              우주 날씨 (DONKI)
+            </h2>
+            <p
+              class="section-description"
+              data-ko="태양 활동과 우주 날씨 이벤트 정보"
+              data-en="Solar activity and space weather event information"
+            >
+              태양 활동과 우주 날씨 이벤트 정보
+            </p>
+          </div>
+          <div class="section-content">
+            <div
+              class="loading-spinner"
+              data-ko="데이터를 불러오는 중..."
+              data-en="Loading data..."
+            >
+              데이터를 불러오는 중...
+            </div>
+            <div id="donki-content" style="display: none"></div>
+          </div>
+        </section>
+      </div>
     </main>
 
     <!-- NASA Detail Modal -->
     <div id="nasa-modal" class="nasa-modal">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            <div id="modal-content"></div>
-        </div>
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <div id="modal-content"></div>
+      </div>
     </div>
 
     <footer>
-        <div class="container">
-            <p data-ko="&copy; 2024 우주 종합 도감. NASA Open APIs를 활용하여 제작되었습니다." 
-               data-en="&copy; 2024 Space Encyclopedia. Created using NASA Open APIs.">
-               &copy; 2024 우주 종합 도감. NASA Open APIs를 활용하여 제작되었습니다.
-            </p>
-            <p data-ko="이 웹사이트는 교육 및 정보 제공 목적으로 제작되었습니다." 
-               data-en="This website was created for educational and informational purposes.">
-               이 웹사이트는 교육 및 정보 제공 목적으로 제작되었습니다.
-            </p>
-        </div>
+      <div class="container">
+        <p
+          data-ko="&copy; 2024 우주 종합 도감. NASA Open APIs를 활용하여 제작되었습니다."
+          data-en="&copy; 2024 Space Encyclopedia. Created using NASA Open APIs."
+        >
+          &copy; 2025 pkrystal95. NASA Open APIs를 활용하여 제작되었습니다.
+        </p>
+        <p
+          data-ko="이 웹사이트는 교육 및 정보 제공 목적으로 제작되었습니다."
+          data-en="This website was created for educational and informational purposes."
+        >
+          이 웹사이트는 교육 및 정보 제공 목적으로 제작되었습니다.
+        </p>
+      </div>
     </footer>
 
     <script>
-        // NASA API 키 (실제 사용시에는 환경변수나 서버에서 관리해야 합니다)
-        const apiKey = 'ZldpALQePwmiIAIX5Z9F1JShHSc3WejVMfY8IG4K'; // 실제 API 키로 교체하세요
-        
-        // 현재 언어 설정 (기본값: 한국어)
-        let currentLanguage = 'ko';
-        
-        // 마지막 업데이트 시간 업데이트
-        function updateLastUpdateTime() {
-            const now = new Date();
-            const timeString = now.toLocaleString(currentLanguage === 'ko' ? 'ko-KR' : 'en-US');
-            document.getElementById('last-updated').textContent = timeString;
+      // NASA API 키 (실제 사용시에는 환경변수나 서버에서 관리해야 합니다)
+      const apiKey =
+        (window.NASA_CONFIG && window.NASA_CONFIG.API_KEY) ||
+        "ZldpALQePwmiIAIX5Z9F1JShHSc3WejVMfY8IG4K";
+
+      // 현재 언어 설정 (기본값: 한국어)
+      let currentLanguage = "ko";
+
+      // 마지막 업데이트 시간 업데이트
+      function updateLastUpdateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleString(
+          currentLanguage === "ko" ? "ko-KR" : "en-US"
+        );
+        document.getElementById("last-updated").textContent = timeString;
+      }
+
+      // 언어 전환 함수
+      function toggleLanguage() {
+        currentLanguage = currentLanguage === "ko" ? "en" : "ko";
+        updateLanguageDisplay();
+        updateAllTexts();
+      }
+
+      // 언어 표시 업데이트
+      function updateLanguageDisplay() {
+        const currentLangSpan = document.querySelector(".current-lang");
+        const otherLangSpan = document.querySelector(".other-lang");
+
+        if (currentLanguage === "ko") {
+          currentLangSpan.textContent = "한국어";
+          otherLangSpan.textContent = "English";
+        } else {
+          currentLangSpan.textContent = "English";
+          otherLangSpan.textContent = "한국어";
         }
-        
-        // 언어 전환 함수
-        function toggleLanguage() {
-            currentLanguage = currentLanguage === 'ko' ? 'en' : 'ko';
-            updateLanguageDisplay();
-            updateAllTexts();
-        }
-        
-        // 언어 표시 업데이트
-        function updateLanguageDisplay() {
-            const currentLangSpan = document.querySelector('.current-lang');
-            const otherLangSpan = document.querySelector('.other-lang');
-            
-            if (currentLanguage === 'ko') {
-                currentLangSpan.textContent = '한국어';
-                otherLangSpan.textContent = 'English';
-            } else {
-                currentLangSpan.textContent = 'English';
-                otherLangSpan.textContent = '한국어';
-            }
-        }
-        
-        // 모든 텍스트 업데이트
-        function updateAllTexts() {
-            const elements = document.querySelectorAll('[data-ko][data-en]');
-            elements.forEach(element => {
-                const text = currentLanguage === 'ko' ? element.getAttribute('data-ko') : element.getAttribute('data-en');
-                element.textContent = text;
-            });
-            
-            // placeholder 업데이트
-            const inputs = document.querySelectorAll('[data-ko-placeholder][data-en-placeholder]');
-            inputs.forEach(input => {
-                const placeholder = currentLanguage === 'ko' ? input.getAttribute('data-ko-placeholder') : input.getAttribute('data-en-placeholder');
-                input.placeholder = placeholder;
-            });
-            
-            // 언어별 콘텐츠 업데이트
-            updateLanguageSpecificContent();
-        }
-        
-        // 언어별 콘텐츠 업데이트
-        function updateLanguageSpecificContent() {
-            // 이미 로드된 데이터가 있다면 언어별로 다시 표시
-            if (window.apodData) {
-                displayAPOD();
-            }
-            if (window.neoData) {
-                displayNEO();
-            }
-            if (window.epicData) {
-                displayEPIC();
-            }
-            if (window.donkiData) {
-                displayDONKI();
-            }
-        }
-        
-        // 페이지 로드시 실행
-        document.addEventListener('DOMContentLoaded', function() {
-            updateLastUpdateTime();
-            setInterval(updateLastUpdateTime, 60000); // 1분마다 업데이트
-            updateLanguageDisplay();
+      }
+
+      // 모든 텍스트 업데이트
+      function updateAllTexts() {
+        const elements = document.querySelectorAll("[data-ko][data-en]");
+        elements.forEach((element) => {
+          const text =
+            currentLanguage === "ko"
+              ? element.getAttribute("data-ko")
+              : element.getAttribute("data-en");
+          element.textContent = text;
         });
+
+        // placeholder 업데이트
+        const inputs = document.querySelectorAll(
+          "[data-ko-placeholder][data-en-placeholder]"
+        );
+        inputs.forEach((input) => {
+          const placeholder =
+            currentLanguage === "ko"
+              ? input.getAttribute("data-ko-placeholder")
+              : input.getAttribute("data-en-placeholder");
+          input.placeholder = placeholder;
+        });
+
+        // 언어별 콘텐츠 업데이트
+        updateLanguageSpecificContent();
+      }
+
+      // 언어별 콘텐츠 업데이트
+      function updateLanguageSpecificContent() {
+        // 이미 로드된 데이터가 있다면 언어별로 다시 표시
+        if (window.apodData) {
+          displayAPOD();
+        }
+        if (window.neoData) {
+          displayNEO();
+        }
+        if (window.epicData) {
+          displayEPIC();
+        }
+        if (window.donkiData) {
+          displayDONKI();
+        }
+      }
+
+      // 페이지 로드시 실행
+      document.addEventListener("DOMContentLoaded", function () {
+        updateLastUpdateTime();
+        setInterval(updateLastUpdateTime, 60000); // 1분마다 업데이트
+        updateLanguageDisplay();
+      });
     </script>
 
     <!-- JavaScript 파일들 -->
-    <script src="apod.js"></script>
-    <script src="neo.js"></script>
-    <script src="epic.js"></script>
-    <script src="donki.js"></script>
-    <script src="nasa-search.js"></script>
-</script>
-</body>
+    <script src="js/config.js"></script>
+    <script src="js/apod.js"></script>
+    <script src="js/neo.js"></script>
+    <script src="js/epic.js"></script>
+    <script src="js/donki.js"></script>
+    <script src="js/nasa-search.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+  </body>
 </html>

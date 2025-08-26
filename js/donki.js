@@ -148,17 +148,17 @@ function createEventTypeList(type, events) {
   const typeName = typeInfo.name;
   const typeColor = typeInfo.color;
 
-  // 파스텔톤 색상 적용 (기존 color를 파스텔톤으로 변경)
+  // 톤 다운된 다크 테마 색상 적용 (파스텔톤에서 어둡고 낮은 채도로 변경)
   const pastelMap = {
-    "#8b4513": "#ffe5c2", // CME
-    "#8b0000": "#ffd6d6", // FLR
-    "#4b0082": "#e0d6ff", // GST
-    "#006994": "#d6f0ff", // IPS, WSA
-    "#228b22": "#d6ffe0", // MPC
-    "#ff4500": "#ffe0d6", // RBE
-    "#ffd700": "#fff9d6", // SEP
-    "#32cd32": "#d6ffe6", // HSS
-    "#696969": "#eeeeee", // default
+    "#8b4513": "#2f2830", // CME
+    "#8b0000": "#3a2226", // FLR
+    "#4b0082": "#27223d", // GST
+    "#006994": "#152a3a", // IPS, WSA
+    "#228b22": "#1e2f24", // MPC
+    "#ff4500": "#3a2720", // RBE
+    "#ffd700": "#3a341c", // SEP
+    "#32cd32": "#1c2f26", // HSS
+    "#696969": "#24262a", // default
   };
   const pastelColor = pastelMap[typeColor] || "#f5f5f5";
 
@@ -166,36 +166,36 @@ function createEventTypeList(type, events) {
   const showCount = donkiShowCount[type] || 10;
   const showEvents = events.slice(0, showCount);
 
-  // 더보기 버튼 스타일 개선
+  // 더보기 버튼 스타일 (톤다운 다크 테마)
   const moreBtnStyle = `
     margin: 8px 0;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    background: linear-gradient(90deg, #f0f0f0 60%, #e9ecef 100%);
-    border: none;
-    font-size: 1.08em;
+    background: #1a2342;
+    border: 1px solid rgba(255,255,255,0.06);
+    font-size: 1.02em;
     font-weight: 500;
     cursor: pointer;
-    border-radius: 0 0 6px 6px;
-    color: #333;
-    transition: background 0.2s, box-shadow 0.2s;
-    box-shadow: 0 1px 4px 0 rgba(0,0,0,0.04);
+    border-radius: 6px;
+    color: #cbd5e1;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
     gap: 0.5em;
-    padding: 0.7em 0;
+    padding: 0.65em 0;
   `;
 
   return `
     <div class="donki-type-list" id="donki-type-list-${type}" style="margin-bottom:1.5em;">
-      <div class="donki-type-header" style="background-color:${pastelColor};padding:0.5em 1em;border-radius:6px 6px 0 0;display:flex;align-items:center;">
+      <div class="donki-type-header" style="background-color:${pastelColor};padding:0.5em 1em;border-radius:6px 6px 0 0;display:flex;align-items:center;border:1px solid rgba(255,255,255,0.06);">
         <span class="type-icon" style="font-size:1.3em;margin-right:0.5em;">${typeIcon}</span>
         <span class="type-name" style="font-weight:bold;">${typeName}</span>
-        <span class="event-count" style="margin-left:auto;">${
+        <span class="event-count" style="margin-left:auto;background: rgba(255,255,255,0.06);padding: 0.2em 0.5em;border-radius: 4px;">${
           events.length
         }</span>
       </div>
-      <ul class="donki-event-list" style="list-style:none;margin:0;padding:0;border:1px solid #eee;border-top:none;border-radius:0 0 6px 6px;">
+      <ul class="donki-event-list" style="list-style:none;margin:0;padding:0;border:1px solid rgba(255,255,255,0.06);border-top:none;border-radius:0 0 6px 6px;">
         ${showEvents.map((event) => createEventSimpleRow(event, type)).join("")}
       </ul>
       ${
@@ -276,7 +276,7 @@ function createEventSimpleRow(event, type) {
   }
 
   return `
-    <li class="donki-event-row" style="border-bottom:1px solid #eee;padding:0.7em 1em;">
+    <li class="donki-event-row" style="border-bottom:1px solid rgba(255, 255, 255, 0.08);padding:0.7em 1em;">
       <div class="row-title" style="font-weight:500;">${title}</div>
       <div class="row-date" style="font-size:0.95em;color:#666;">${formattedDate}</div>
       ${
