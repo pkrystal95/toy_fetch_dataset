@@ -91,10 +91,10 @@ function displayAPOD() {
           currentLanguage === "ko"
             ? "이미지 로드 성공"
             : "Image loaded successfully"
-        }';"
+        }'; document.getElementById('apod-image-check').style.color='#28a745';"
         onerror="document.getElementById('apod-image-check').textContent='${
           currentLanguage === "ko" ? "이미지 로드 실패" : "Image failed to load"
-        }'; this.style.display='none';"
+        }'; document.getElementById('apod-image-check').style.color='#dc3545'; this.style.display='none'; console.error('APOD image failed to load:', imageUrl);"
       >`;
       imageCheckInfo = `<div id="apod-image-check" class="apod-image-check" style="color:#888;font-size:0.95em;margin-top:0.5em;">
         ${

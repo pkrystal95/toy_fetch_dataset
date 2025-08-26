@@ -170,8 +170,9 @@ async function fetchNASAImages(searchTerm) {
       </div>
     `;
 
+    // NASA Image and Video Library API 엔드포인트 수정
     const res = await fetch(
-      `https://images.nasa.gov/search?q=${encodeURIComponent(
+      `https://images-api.nasa.gov/search?q=${encodeURIComponent(
         searchTerm
       )}&media_type=image`
     );

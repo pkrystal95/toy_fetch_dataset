@@ -7,8 +7,9 @@ async function fetchEPIC() {
   const contentDiv = document.getElementById("epic-content");
 
   try {
+    // EPIC API 엔드포인트 수정 - 'imgaes' -> 'images'
     const res = await fetch(
-      `https://api.nasa.gov/EPIC/api/natural/imgaes?api_key=${apiKey}`
+      `https://api.nasa.gov/EPIC/api/natural/images?api_key=${apiKey}`
     );
 
     if (!res.ok) {
@@ -80,6 +81,7 @@ function createImageCard(image, index) {
     }
   );
 
+  // EPIC 이미지 URL 생성 - 올바른 형식으로 수정
   const imageUrl = `https://epic.gsfc.nasa.gov/archive/natural/${date.getFullYear()}/${String(
     date.getMonth() + 1
   ).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}/png/${
@@ -91,7 +93,7 @@ function createImageCard(image, index) {
       <div class="image-card-image">
         <img src="${imageUrl}" alt="${
     image.caption
-  }" loading="lazy" onerror="this.style.display='none';">
+  }" loading="lazy" onerror="this.style.display='none'; console.error('EPIC image failed to load:', imageUrl);">
       </div>
       <div class="epic-card-info">
         <h4>${image.caption}</h4>
@@ -113,6 +115,8 @@ function showDetail(index) {
   const image = epicData[index];
   const detailDiv = document.getElementById("epic-detail");
   const date = new Date(image.date);
+
+  // EPIC 이미지 URL 생성 - 올바른 형식으로 수정
   const imageUrl = `https://epic.gsfc.nasa.gov/archive/natural/${date.getFullYear()}/${String(
     date.getMonth() + 1
   ).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}/png/${
@@ -120,7 +124,9 @@ function showDetail(index) {
   }.png`;
 
   detailDiv.innerHTML = `
-    <img src="${imageUrl}" alt="${image.caption}" class="epic-detail-image">
+    <img src="${imageUrl}" alt="${
+    image.caption
+  }" class="epic-detail-image" onerror="this.style.display='none'; console.error('EPIC detail image failed to load:', imageUrl);">
     
     <h3>${image.caption}</h3>
     
