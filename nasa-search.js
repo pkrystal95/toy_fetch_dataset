@@ -1,289 +1,495 @@
-// NASA 이미지 라이브러리 검색 기능
-const searchInput = document.getElementById("nasa-query");
-const searchBtn = document.getElementById("nasa-search-btn");
-const resultsDiv = document.getElementById("nasa-results");
-const detailDiv = document.getElementById("nasa-detail");
-const detailImg = document.getElementById("nasa-detail-img");
-const detailTitle = document.getElementById("nasa-detail-title");
-const detailDesc = document.getElementById("nasa-detail-desc");
-const detailCenter = document.getElementById("nasa-detail-center");
-const closeBtn = document.getElementById("nasa-close");
+// NASA 이미지 검색 기능
+let searchResults = null;
+let currentFilter = "all";
 
-let currentSearchResults = [];
-let isLoading = false;
-
-// 한국어 검색어를 영어로 변환하는 간단한 매핑
+// 한국어 검색어를 영어로 변환하는 매핑
 const koreanToEnglish = {
-  '화성': 'Mars',
-  '달': 'Moon',
-  '지구': 'Earth',
-  '태양': 'Sun',
-  '은하수': 'Milky Way',
-  '은하': 'Galaxy',
-  '성운': 'Nebula',
-  '블랙홀': 'Black Hole',
-  '소행성': 'Asteroid',
-  '혜성': 'Comet',
-  '우주선': 'Spacecraft',
-  '위성': 'Satellite',
-  '우주정거장': 'Space Station',
-  '우주인': 'Astronaut',
-  '별': 'Star',
-  '행성': 'Planet',
-  '태양계': 'Solar System',
-  '외계행성': 'Exoplanet',
-  '우주': 'Space',
-  '천문학': 'Astronomy',
-  '천체': 'Celestial',
-  '우주탐사': 'Space Exploration',
-  '화성탐사': 'Mars Exploration',
-  '달탐사': 'Lunar Exploration',
-  '화성로버': 'Mars Rover',
-  '화성착륙선': 'Mars Lander',
-  '화성궤도선': 'Mars Orbiter'
+  우주: "space",
+  태양: "sun",
+  달: "moon",
+  지구: "earth",
+  화성: "mars",
+  목성: "jupiter",
+  토성: "saturn",
+  금성: "venus",
+  수성: "mercury",
+  천왕성: "uranus",
+  해왕성: "neptune",
+  은하: "galaxy",
+  별: "star",
+  성운: "nebula",
+  소행성: "asteroid",
+  혜성: "comet",
+  블랙홀: "black hole",
+  우주선: "spacecraft",
+  위성: "satellite",
+  로버: "rover",
+  허블: "hubble",
+  제임스웹: "james webb",
+  나사: "nasa",
+  우주정거장: "space station",
+  태양계: "solar system",
+  은하수: "milky way",
+  안드로메다: "andromeda",
+  초신성: "supernova",
+  펄사: "pulsar",
+  퀘이사: "quasar",
+  외계행성: "exoplanet",
+  암흑물질: "dark matter",
+  암흑에너지: "dark energy",
+  빅뱅: "big bang",
+  우주: "universe",
+  천문학: "astronomy",
+  망원경: "telescope",
+  궤도: "orbit",
+  중력: "gravity",
+  빛: "light",
+  에너지: "energy",
+  방사선: "radiation",
+  자기: "magnetic",
+  태양풍: "solar wind",
+  자기권: "magnetosphere",
+  오로라: "aurora",
+  일식: "solar eclipse",
+  월식: "lunar eclipse",
+  유성: "meteor",
+  유성우: "meteor shower",
+  성간: "interstellar",
+  외계: "extraterrestrial",
+  탐사선: "probe",
+  랜더: "lander",
+  새턴: "saturn",
+  주피터: "jupiter",
+  마스: "mars",
+  어스: "earth",
+  문: "moon",
+  솔: "sun",
+  스페이스: "space",
+  갤럭시: "galaxy",
+  스타: "star",
+  네뷸라: "nebula",
+  블랙홀: "black hole",
+  스페이스크래프트: "spacecraft",
+  새틀라이트: "satellite",
+  허블: "hubble",
+  제임스웹: "james webb",
+  솔라시스템: "solar system",
+  밀키웨이: "milky way",
+  안드로메다: "andromeda",
+  슈퍼노바: "supernova",
+  펄사: "pulsar",
+  퀘이사: "quasar",
+  엑소플래닛: "exoplanet",
+  다크매터: "dark matter",
+  다크에너지: "dark energy",
+  빅뱅: "big bang",
+  유니버스: "universe",
+  아스트로노미: "astronomy",
+  텔레스코프: "telescope",
+  오빗: "orbit",
+  그래비티: "gravity",
+  라이트: "light",
+  에너지: "energy",
+  레이디에이션: "radiation",
+  매그네틱: "magnetic",
+  솔라윈드: "solar wind",
+  매그네토스피어: "magnetosphere",
+  오로라: "aurora",
+  솔라이클립스: "solar eclipse",
+  루나이클립스: "lunar eclipse",
+  메테오: "meteor",
+  메테오샤워: "meteor shower",
+  인터스텔라: "interstellar",
+  엑스트라테레스트리얼: "extraterrestrial",
+  프로브: "probe",
+  랜더: "lander",
 };
 
-// NASA 이미지 검색
-async function fetchNASAImages(query) {
-  if (isLoading) return;
-  
-  isLoading = true;
-  searchBtn.disabled = true;
-  searchBtn.textContent = "검색 중...";
-  
-  try {
-    // 한국어 검색어를 영어로 변환
-    let searchQuery = query;
-    if (koreanToEnglish[query]) {
-      searchQuery = koreanToEnglish[query];
-    }
-    
-    const res = await fetch(
-      `https://images-api.nasa.gov/search?q=${encodeURIComponent(searchQuery)}&media_type=image`
+// 검색 폼 제출 처리
+document.addEventListener("DOMContentLoaded", () => {
+  const searchForm = document.getElementById("nasa-search-form");
+  if (searchForm) {
+    searchForm.addEventListener("submit", handleSearch);
+  }
+});
+
+async function handleSearch(event) {
+  event.preventDefault();
+
+  const searchInput = document.getElementById("nasa-search-input");
+  const searchTerm = searchInput.value.trim();
+
+  if (!searchTerm) {
+    alert(
+      currentLanguage === "ko"
+        ? "검색어를 입력해주세요."
+        : "Please enter a search term."
     );
-    const data = await res.json();
-    const items = data.collection.items;
+    return;
+  }
 
-    if (!items.length) {
-      resultsDiv.innerHTML = `
-        <div class="no-results">
-          <p>"${query}"에 대한 검색 결과가 없습니다.</p>
-          <p>다른 검색어를 시도해보세요.</p>
-          <div class="suggestions">
-            <p><strong>추천 검색어:</strong></p>
-            <div class="suggestion-tags">
-              <span class="suggestion-tag" onclick="searchSuggestion('화성')">화성</span>
-              <span class="suggestion-tag" onclick="searchSuggestion('달')">달</span>
-              <span class="suggestion-tag" onclick="searchSuggestion('은하수')">은하수</span>
-              <span class="suggestion-tag" onclick="searchSuggestion('태양')">태양</span>
-              <span class="suggestion-tag" onclick="searchSuggestion('지구')">지구</span>
-            </div>
-          </div>
-        </div>
-      `;
-      return;
+  // 한국어 검색어를 영어로 변환
+  const englishSearchTerm = translateSearchTerm(searchTerm);
+  console.log(`검색어 변환: "${searchTerm}" → "${englishSearchTerm}"`);
+
+  await fetchNASAImages(englishSearchTerm);
+}
+
+// 한국어 검색어를 영어로 변환
+function translateSearchTerm(koreanTerm) {
+  const lowerTerm = koreanTerm.toLowerCase();
+
+  // 정확한 매칭
+  if (koreanToEnglish[lowerTerm]) {
+    return koreanToEnglish[lowerTerm];
+  }
+
+  // 부분 매칭 (한국어 검색어가 영어 검색어에 포함되어 있는 경우)
+  for (const [korean, english] of Object.entries(koreanToEnglish)) {
+    if (lowerTerm.includes(korean) || korean.includes(lowerTerm)) {
+      return english;
     }
+  }
 
-    currentSearchResults = items;
-    
-    // 검색 결과 렌더링
+  // 매칭되지 않는 경우 원본 검색어 반환
+  return koreanTerm;
+}
+
+// NASA 이미지 검색 API 호출
+async function fetchNASAImages(searchTerm) {
+  const resultsDiv = document.getElementById("nasa-search-results");
+
+  try {
     resultsDiv.innerHTML = `
-      <div class="search-results-header">
-        <h3>"${query}"에 대한 ${items.length}개의 결과</h3>
-        <div class="search-filters">
-          <button class="filter-btn active" data-filter="all">전체</button>
-          <button class="filter-btn" data-filter="recent">최신순</button>
-          <button class="filter-btn" data-filter="popular">인기순</button>
-        </div>
-      </div>
-      <div class="nasa-results-grid">
-        ${items.map((item, index) => createImageCard(item, index)).join("")}
+      <div class="loading-spinner">
+        ${
+          currentLanguage === "ko"
+            ? "이미지를 검색하는 중..."
+            : "Searching for images..."
+        }
       </div>
     `;
 
-    // 필터 버튼 이벤트 추가
-    addFilterEventListeners();
-    
-    // 이미지 카드 클릭 이벤트 추가
-    addImageCardEventListeners();
-    
+    const res = await fetch(
+      `https://images.nasa.gov/search?q=${encodeURIComponent(
+        searchTerm
+      )}&media_type=image`
+    );
+
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
+    }
+
+    const data = await res.json();
+    searchResults = data.collection.items || [];
+
+    console.log("NASA search results:", searchResults.length, "images found");
+
+    if (searchResults.length === 0) {
+      displayNoResults(searchTerm);
+    } else {
+      displaySearchResults();
+    }
   } catch (err) {
-    console.error(err);
+    console.error("NASA search error:", err);
     resultsDiv.innerHTML = `
       <div class="error-message">
-        <p>검색 중 오류가 발생했습니다.</p>
-        <p>잠시 후 다시 시도해주세요.</p>
+        <p>${
+          currentLanguage === "ko"
+            ? "이미지 검색 중 오류가 발생했습니다."
+            : "Error occurred while searching for images."
+        }</p>
+        <p>${err.message}</p>
       </div>
     `;
-  } finally {
-    isLoading = false;
-    searchBtn.disabled = false;
-    searchBtn.textContent = "검색";
   }
 }
 
-// 이미지 카드 생성
-function createImageCard(item, index) {
-  const title = item.data[0].title || "제목 없음";
-  const desc = item.data[0].description || "설명 없음";
-  const center = item.data[0].center || "출처 없음";
-  const date = item.data[0].date_created || "날짜 없음";
-  const img = item.links?.[0]?.href || "";
-  
-  return `
-    <div class="nasa-card" data-index="${index}">
-      <div class="nasa-card-image">
-        <img src="${img}" alt="${title}" loading="lazy" onerror="this.src='https://via.placeholder.com/200x150/cccccc/666666?text=이미지+없음'">
-        <div class="nasa-card-overlay">
-          <button class="view-detail-btn">자세히 보기</button>
-        </div>
+// 검색 결과 표시
+function displaySearchResults() {
+  if (!searchResults || searchResults.length === 0) return;
+
+  const resultsDiv = document.getElementById("nasa-search-results");
+
+  resultsDiv.innerHTML = `
+    <div class="search-results-header">
+      <h3>${
+        currentLanguage === "ko"
+          ? `검색 결과: ${searchResults.length}개의 이미지`
+          : `Search Results: ${searchResults.length} images`
+      }</h3>
+
+      <div class="search-filters">
+        <button class="filter-btn active" data-filter="all">
+          ${currentLanguage === "ko" ? "전체" : "All"}
+        </button>
+        <button class="filter-btn" data-filter="photograph">
+          ${currentLanguage === "ko" ? "사진" : "Photographs"}
+        </button>
+        <button class="filter-btn" data-filter="illustration">
+          ${currentLanguage === "ko" ? "일러스트" : "Illustrations"}
+        </button>
+        <button class="filter-btn" data-filter="diagram">
+          ${currentLanguage === "ko" ? "다이어그램" : "Diagrams"}
+        </button>
       </div>
-      <div class="nasa-card-content">
-        <h3 class="nasa-card-title">${title}</h3>
-        <p class="nasa-card-center">${center}</p>
-        <p class="nasa-card-date">${formatDate(date)}</p>
+    </div>
+
+    <div class="nasa-results-grid">
+      ${searchResults
+        .map((item, index) => createImageCard(item, index))
+        .join("")}
+    </div>
+  `;
+
+  // 필터 버튼 이벤트 리스너 추가
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      filterResults();
+    });
+  });
+}
+
+// 검색 결과 없음 표시
+function displayNoResults(searchTerm) {
+  const resultsDiv = document.getElementById("nasa-search-results");
+
+  resultsDiv.innerHTML = `
+    <div class="no-data-message">
+      <p>${
+        currentLanguage === "ko"
+          ? `"${searchTerm}"에 대한 검색 결과가 없습니다.`
+          : `No search results found for "${searchTerm}".`
+      }</p>
+      <p>${
+        currentLanguage === "ko"
+          ? "다른 검색어를 시도해보세요."
+          : "Try a different search term."
+      }</p>
+
+      <div class="suggestion-tags">
+        <span class="suggestion-tag" onclick="searchTerm('space')">${
+          currentLanguage === "ko" ? "우주" : "Space"
+        }</span>
+        <span class="suggestion-tag" onclick="searchTerm('earth')">${
+          currentLanguage === "ko" ? "지구" : "Earth"
+        }</span>
+        <span class="suggestion-tag" onclick="searchTerm('mars')">${
+          currentLanguage === "ko" ? "화성" : "Mars"
+        }</span>
+        <span class="suggestion-tag" onclick="searchTerm('galaxy')">${
+          currentLanguage === "ko" ? "은하" : "Galaxy"
+        }</span>
+        <span class="suggestion-tag" onclick="searchTerm('nebula')">${
+          currentLanguage === "ko" ? "성운" : "Nebula"
+        }</span>
       </div>
     </div>
   `;
 }
 
-// 날짜 포맷팅
-function formatDate(dateString) {
-  if (!dateString) return "날짜 없음";
-  
-  try {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('ko-KR', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
+// 이미지 카드 생성
+function createImageCard(item, index) {
+  const data = item.data[0];
+  const links = item.links;
+
+  const title =
+    data.title || currentLanguage === "ko" ? "제목 없음" : "No Title";
+  const description =
+    data.description || currentLanguage === "ko"
+      ? "설명 없음"
+      : "No Description";
+  const date = data.date_created
+    ? new Date(data.date_created).toLocaleDateString(
+        currentLanguage === "ko" ? "ko-KR" : "en-US"
+      )
+    : "N/A";
+  const center = data.center || "N/A";
+  const keywords = data.keywords || [];
+
+  const imageUrl = links ? links[0].href : "";
+
+  return `
+    <div class="nasa-card" onclick="showImageDetail(${index})">
+      <div class="nasa-card-image">
+        <img src="${imageUrl}" alt="${title}" loading="lazy" onerror="this.style.display='none';">
+      </div>
+      <div class="nasa-card-content">
+        <h4 class="nasa-card-title">${title}</h4>
+        <p class="nasa-card-date">${date}</p>
+        <p class="nasa-card-center">${center}</p>
+        ${
+          keywords.length > 0
+            ? `<p class="nasa-card-keywords">${keywords
+                .slice(0, 3)
+                .join(", ")}</p>`
+            : ""
+        }
+      </div>
+    </div>
+  `;
+}
+
+// 검색어로 검색 실행
+function searchTerm(term) {
+  document.getElementById("nasa-search-input").value = term;
+  fetchNASAImages(term);
+}
+
+// 결과 필터링
+function filterResults() {
+  if (!searchResults) return;
+
+  let filteredResults = searchResults;
+
+  if (currentFilter !== "all") {
+    filteredResults = searchResults.filter((item) => {
+      const data = item.data[0];
+      return data.media_type === currentFilter;
     });
-  } catch (e) {
-    return dateString;
+  }
+
+  const grid = document.querySelector(".nasa-results-grid");
+  if (grid) {
+    grid.innerHTML = filteredResults
+      .map((item, index) => createImageCard(item, index))
+      .join("");
   }
 }
 
-// 필터 이벤트 리스너 추가
-function addFilterEventListeners() {
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      // 활성 버튼 상태 변경
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      
-      // 필터링 적용
-      const filter = btn.dataset.filter;
-      applyFilter(filter);
-    });
-  });
-}
-
-// 필터 적용
-function applyFilter(filter) {
-  const grid = document.querySelector('.nasa-results-grid');
-  const cards = Array.from(grid.children);
-  
-  let sortedCards = [...cards];
-  
-  switch (filter) {
-    case 'recent':
-      sortedCards.sort((a, b) => {
-        const dateA = new Date(currentSearchResults[a.dataset.index].data[0].date_created || 0);
-        const dateB = new Date(currentSearchResults[b.dataset.index].data[0].date_created || 0);
-        return dateB - dateA;
-      });
-      break;
-    case 'popular':
-      // 간단한 인기도 계산 (설명 길이 기반)
-      sortedCards.sort((a, b) => {
-        const descA = currentSearchResults[a.dataset.index].data[0].description?.length || 0;
-        const descB = currentSearchResults[b.dataset.index].data[0].description?.length || 0;
-        return descB - descA;
-      });
-      break;
-    default:
-      // 원래 순서 유지
-      break;
-  }
-  
-  // 정렬된 카드들로 그리드 업데이트
-  sortedCards.forEach(card => grid.appendChild(card));
-}
-
-// 이미지 카드 이벤트 리스너 추가
-function addImageCardEventListeners() {
-  const cards = document.querySelectorAll('.nasa-card');
-  
-  cards.forEach(card => {
-    card.addEventListener('click', () => {
-      const index = parseInt(card.dataset.index);
-      showImageDetail(index);
-    });
-  });
-}
-
-// 이미지 상세 보기
+// 이미지 상세 정보 모달 표시
 function showImageDetail(index) {
-  const item = currentSearchResults[index];
-  const title = item.data[0].title || "제목 없음";
-  const desc = item.data[0].description || "설명 없음";
-  const center = item.data[0].center || "출처 없음";
-  const date = item.data[0].date_created || "날짜 없음";
-  const img = item.links?.[0]?.href || "";
-  
-  detailImg.src = img;
-  detailTitle.textContent = title;
-  detailDesc.textContent = desc;
-  detailCenter.textContent = `제공 기관: ${center} | 날짜: ${formatDate(date)}`;
-  
-  detailDiv.style.display = "block";
-  document.body.style.overflow = "hidden"; // 스크롤 방지
-}
+  if (!searchResults || !searchResults[index]) return;
 
-// 검색 제안 클릭
-function searchSuggestion(query) {
-  searchInput.value = query;
-  fetchNASAImages(query);
+  const item = searchResults[index];
+  const data = item.data[0];
+  const links = item.links;
+
+  const title =
+    data.title || currentLanguage === "ko" ? "제목 없음" : "No Title";
+  const description =
+    data.description || currentLanguage === "ko"
+      ? "설명 없음"
+      : "No Description";
+  const date = data.date_created
+    ? new Date(data.date_created).toLocaleDateString(
+        currentLanguage === "ko" ? "ko-KR" : "en-US",
+        {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        }
+      )
+    : "N/A";
+  const center = data.center || "N/A";
+  const keywords = data.keywords || [];
+  const location = data.location || "N/A";
+  const photographer = data.photographer || "N/A";
+
+  const imageUrl = links ? links[0].href : "";
+
+  const modal = document.getElementById("nasa-modal");
+  const modalContent = document.getElementById("modal-content");
+
+  modalContent.innerHTML = `
+    <img src="${imageUrl}" alt="${title}" class="modal-image">
+
+    <h3 class="modal-title">${title}</h3>
+
+    <p class="modal-description">${description}</p>
+
+    <div class="modal-meta">
+      <div class="modal-meta-item">
+        <span class="modal-meta-label">${
+          currentLanguage === "ko" ? "날짜" : "Date"
+        }</span>
+        <span class="modal-meta-value">${date}</span>
+      </div>
+
+      <div class="modal-meta-item">
+        <span class="modal-meta-label">${
+          currentLanguage === "ko" ? "센터" : "Center"
+        }</span>
+        <span class="modal-meta-value">${center}</span>
+      </div>
+
+      ${
+        location !== "N/A"
+          ? `
+        <div class="modal-meta-item">
+          <span class="modal-meta-label">${
+            currentLanguage === "ko" ? "위치" : "Location"
+          }</span>
+          <span class="modal-meta-value">${location}</span>
+        </div>
+      `
+          : ""
+      }
+
+      ${
+        photographer !== "N/A"
+          ? `
+        <div class="modal-meta-item">
+          <span class="modal-meta-label">${
+            currentLanguage === "ko" ? "촬영자" : "Photographer"
+          }</span>
+          <span class="modal-meta-value">${photographer}</span>
+        </div>
+      `
+          : ""
+      }
+
+      ${
+        keywords.length > 0
+          ? `
+        <div class="modal-meta-item">
+          <span class="modal-meta-label">${
+            currentLanguage === "ko" ? "키워드" : "Keywords"
+          }</span>
+          <span class="modal-meta-value">${keywords.join(", ")}</span>
+        </div>
+      `
+          : ""
+      }
+    </div>
+
+    <div class="modal-actions">
+      <a href="${imageUrl}" target="_blank" class="nav-btn">
+        ${currentLanguage === "ko" ? "원본 이미지 보기" : "View Original Image"}
+      </a>
+    </div>
+  `;
+
+  modal.style.display = "block";
 }
 
 // 모달 닫기
 function closeModal() {
-  detailDiv.style.display = "none";
-  document.body.style.overflow = "auto"; // 스크롤 복원
+  const modal = document.getElementById("nasa-modal");
+  modal.style.display = "none";
 }
 
-// 이벤트 리스너 등록
-closeBtn.addEventListener("click", closeModal);
-
-searchBtn.addEventListener("click", () => {
-  const query = searchInput.value.trim();
-  if (query) fetchNASAImages(query);
-});
-
-// 엔터로 검색
-searchInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    searchBtn.click();
-  }
-});
-
 // 모달 외부 클릭시 닫기
-detailDiv.addEventListener("click", (e) => {
-  if (e.target === detailDiv) {
+window.onclick = function (event) {
+  const modal = document.getElementById("nasa-modal");
+  if (event.target === modal) {
     closeModal();
   }
-});
+};
 
 // ESC 키로 모달 닫기
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && detailDiv.style.display === "block") {
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") {
     closeModal();
   }
 });
 
-// 기본 검색 실행
-document.addEventListener('DOMContentLoaded', () => {
-  fetchNASAImages("화성");
-});
+// 전역 함수로 노출
+window.handleSearch = handleSearch;
+window.searchTerm = searchTerm;
+window.showImageDetail = showImageDetail;
+window.closeModal = closeModal;

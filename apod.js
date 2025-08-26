@@ -1,174 +1,198 @@
+// APOD (Astronomy Picture of the Day) 데이터 가져오기
+let apodData = null;
+
+/**
+ * Fetches the Astronomy Picture of the Day (APOD) from NASA's API.
+ * See: https://api.nasa.gov/planetary/apod
+ *
+ * Query parameters supported by the API:
+ * - date: YYYY-MM-DD (default: today)
+ * - start_date: YYYY-MM-DD (for range queries)
+ * - end_date: YYYY-MM-DD (for range queries)
+ * - count: int (random images, cannot be used with date or start_date/end_date)
+ * - thumbs: bool (if true, returns video thumbnail URL)
+ * - api_key: string (required)
+ *
+ * This implementation fetches today's APOD.
+ */
 async function fetchAPOD() {
-  const apodDiv = document.getElementById("apod-content");
-  const loadingDiv = document.getElementById("apod-loading");
+  const loadingDiv = document.querySelector("#apod .loading-spinner");
+  const contentDiv = document.getElementById("apod-content");
 
   try {
+    // Fetch today's APOD
     const res = await fetch(
       `https://api.nasa.gov/planetary/apod?api_key=${apiKey}`
     );
-    if (!res.ok) throw new Error("APOD 호출 실패");
-    const data = await res.json();
 
-    // 로딩 숨기기
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
+    }
+
+    apodData = await res.json();
+    console.log("APOD data loaded:", apodData);
+
+    // Hide loading spinner and show content
     loadingDiv.style.display = "none";
-    apodDiv.style.display = "block";
+    contentDiv.style.display = "block";
 
-    // APOD 콘텐츠 렌더링
-    apodDiv.innerHTML = `
-      <div class="apod-main">
-        <div class="apod-image-container">
-          ${
-            data.media_type === "video"
-              ? `<iframe src="${data.url}" frameborder="0" allowfullscreen class="apod-video"></iframe>`
-              : `<img src="${data.url}" alt="${data.title}" class="apod-image" />`
-          }
-        </div>
-        <div class="apod-info">
-          <h3 class="apod-title">${data.title}</h3>
-          <div class="apod-meta">
-            <span class="apod-date">${data.date}</span>
-            ${
-              data.copyright
-                ? `<span class="apod-copyright">${data.copyright}</span>`
-                : ""
-            }
-          </div>
-          <div class="apod-explanation-container">
-            <p class="apod-explanation" id="apod-explanation">${data.explanation}</p>
-            <button class="translate-btn" onclick="translateExplanation()">한국어로 번역</button>
-          </div>
-          ${
-            data.hdurl && data.media_type === "image"
-              ? `<a href="${data.hdurl}" target="_blank" class="apod-hd-link">고화질 이미지 보기</a>`
-              : ""
-          }
-        </div>
-      </div>
-    `;
+    // Display APOD
+    displayAPOD();
 
-    // 통계 업데이트
+    // Update stats (APOD is counted as 1)
     updateStats("apod", 1);
   } catch (err) {
-    console.error(err);
+    console.error("APOD fetch error:", err);
     loadingDiv.style.display = "none";
-    apodDiv.style.display = "block";
-    apodDiv.innerHTML = `
+    contentDiv.innerHTML = `
       <div class="error-message">
-        <p>APOD 데이터를 가져오는 중 오류가 발생했습니다.</p>
-        <p>잠시 후 다시 시도해주세요.</p>
+        <p>${
+          currentLanguage === "ko"
+            ? "APOD 데이터를 불러오는 중 오류가 발생했습니다."
+            : "Error occurred while loading APOD data."
+        }</p>
+        <p>${err.message}</p>
       </div>
     `;
   }
 }
 
-// 설명 번역 함수
-async function translateExplanation() {
-  const explanationElement = document.getElementById("apod-explanation");
-  const translateBtn = document.querySelector(".translate-btn");
-  
-  if (!explanationElement) return;
-  
-  const originalText = explanationElement.textContent;
-  
-  try {
-    translateBtn.textContent = "번역 중...";
-    translateBtn.disabled = true;
-    
-    // Google Translate API를 사용한 간단한 번역 (실제로는 API 키가 필요)
-    // 여기서는 간단한 예시로 대체
-    const translatedText = await translateText(originalText);
-    
-    explanationElement.innerHTML = `
-      <div class="translated-content">
-        <div class="original-text">
-          <strong>원문:</strong><br>
-          ${originalText}
-        </div>
-        <hr style="margin: 20px 0; border-color: #0f3460;">
-        <div class="translated-text">
-          <strong>번역:</strong><br>
-          ${translatedText}
-        </div>
-      </div>
-    `;
-    
-    translateBtn.textContent = "원문 보기";
-    translateBtn.onclick = () => {
-      explanationElement.textContent = originalText;
-      translateBtn.textContent = "한국어로 번역";
-      translateBtn.onclick = translateExplanation;
-    };
-    
-  } catch (error) {
-    console.error("번역 오류:", error);
-    explanationElement.innerHTML = `
-      <div class="translation-error">
-        <p>번역 중 오류가 발생했습니다.</p>
-        <p>원문: ${originalText}</p>
-      </div>
-    `;
-    translateBtn.textContent = "다시 시도";
-    translateBtn.onclick = translateExplanation;
-  } finally {
-    translateBtn.disabled = false;
+/**
+ * Displays the APOD data in the #apod-content element.
+ * Handles both image and video types, and shows copyright if available.
+ */
+function displayAPOD() {
+  if (!apodData) return;
+
+  const contentDiv = document.getElementById("apod-content");
+
+  let mediaElement = "";
+  let imageCheckInfo = "";
+
+  if (apodData.media_type === "video") {
+    // If APOD is a video, embed it
+    mediaElement = `<iframe class="apod-video" src="${apodData.url}" frameborder="0" allowfullscreen></iframe>`;
+    imageCheckInfo = `<div class="apod-image-check" style="color:#888;font-size:0.95em;margin-top:0.5em;">
+      ${
+        currentLanguage === "ko"
+          ? "오늘의 APOD는 영상입니다."
+          : "Today's APOD is a video."
+      }
+    </div>`;
+  } else {
+    // If APOD is an image
+    const imageUrl = apodData.url || apodData.hdurl;
+    if (imageUrl) {
+      // Show image and check load status
+      mediaElement = `<img class="apod-image" src="${imageUrl}" alt="${
+        apodData.title
+      }" loading="lazy"
+        onload="document.getElementById('apod-image-check').textContent='${
+          currentLanguage === "ko"
+            ? "이미지 로드 성공"
+            : "Image loaded successfully"
+        }';"
+        onerror="document.getElementById('apod-image-check').textContent='${
+          currentLanguage === "ko" ? "이미지 로드 실패" : "Image failed to load"
+        }'; this.style.display='none';"
+      >`;
+      imageCheckInfo = `<div id="apod-image-check" class="apod-image-check" style="color:#888;font-size:0.95em;margin-top:0.5em;">
+        ${
+          currentLanguage === "ko"
+            ? "이미지 로드 상태: 확인 중..."
+            : "Image load status: checking..."
+        }
+      </div>`;
+    } else {
+      // No image available
+      mediaElement = `<div class="no-image-message">${
+        currentLanguage === "ko"
+          ? "이미지를 불러올 수 없습니다."
+          : "Unable to load image"
+      }</div>`;
+      imageCheckInfo = `<div class="apod-image-check" style="color:#c00;font-size:0.95em;margin-top:0.5em;">
+        ${
+          currentLanguage === "ko"
+            ? "이미지 URL이 없습니다."
+            : "No image URL available."
+        }
+      </div>`;
+    }
   }
+
+  // Copyright info (optional)
+  const copyrightInfo = apodData.copyright
+    ? `<span class="apod-copyright">© ${apodData.copyright}</span>`
+    : "";
+
+  contentDiv.innerHTML = `
+    <div class="apod-main">
+      <div class="apod-image-container">
+        ${mediaElement}
+        ${imageCheckInfo}
+      </div>
+      
+      <div class="apod-info">
+        <h1 class="apod-title">${apodData.title}</h1>
+        
+        <div class="apod-meta">
+          <span class="apod-date">${formatDate(apodData.date)}</span>
+          ${copyrightInfo}
+        </div>
+        
+        <div class="apod-explanation-container">
+          <p class="apod-explanation" id="apod-explanation">${
+            apodData.explanation
+          }</p>
+        </div>
+        
+        ${
+          apodData.hdurl
+            ? `<a href="${apodData.hdurl}" target="_blank" class="apod-hd-link">
+                ${
+                  currentLanguage === "ko"
+                    ? "고화질 이미지 보기"
+                    : "View High Resolution Image"
+                }
+               </a>`
+            : ""
+        }
+      </div>
+    </div>
+  `;
 }
 
-// 간단한 번역 함수 (실제로는 Google Translate API 사용)
-async function translateText(text) {
-  // 실제 구현에서는 Google Translate API를 사용해야 합니다
-  // 여기서는 간단한 예시로 대체
-  const commonTerms = {
-    'galaxy': '은하',
-    'star': '별',
-    'planet': '행성',
-    'nebula': '성운',
-    'constellation': '별자리',
-    'telescope': '망원경',
-    'satellite': '위성',
-    'orbit': '궤도',
-    'atmosphere': '대기',
-    'surface': '표면',
-    'crater': '분화구',
-    'moon': '달',
-    'sun': '태양',
-    'earth': '지구',
-    'mars': '화성',
-    'jupiter': '목성',
-    'saturn': '토성',
-    'uranus': '천왕성',
-    'neptune': '해왕성',
-    'asteroid': '소행성',
-    'comet': '혜성',
-    'meteor': '유성',
-    'black hole': '블랙홀',
-    'supernova': '초신성',
-    'light year': '광년',
-    'universe': '우주',
-    'cosmos': '우주',
-    'astronomy': '천문학',
-    'astronomer': '천문학자',
-    'observatory': '천문대'
-  };
-  
-  let translatedText = text;
-  
-  // 간단한 단어 치환
-  Object.entries(commonTerms).forEach(([english, korean]) => {
-    const regex = new RegExp(`\\b${english}\\b`, 'gi');
-    translatedText = translatedText.replace(regex, korean);
+/**
+ * Formats a date string (YYYY-MM-DD) to a localized, human-readable string.
+ * @param {string} dateString
+ * @returns {string}
+ */
+function formatDate(dateString) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString(currentLanguage === "ko" ? "ko-KR" : "en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long",
   });
-  
-  // 실제 번역이 필요한 경우 Google Translate API 사용
-  // 여기서는 간단한 예시로 대체
-  return translatedText + "\n\n(참고: 이는 간단한 단어 치환입니다. 정확한 번역을 위해서는 Google Translate API를 사용하세요.)";
 }
 
-// 통계 업데이트 함수
+/**
+ * Updates the statistics counter for APOD or other types.
+ * @param {string} type
+ * @param {number} count
+ */
 function updateStats(type, count) {
-  if (type === "apod") {
-    document.getElementById("epic-count").textContent = count;
+  const countElement = document.getElementById(`${type}-count`);
+  if (countElement) {
+    countElement.textContent = count;
   }
 }
 
-fetchAPOD();
+// Expose displayAPOD globally (for language switching, etc)
+window.displayAPOD = displayAPOD;
+
+// Fetch APOD on DOMContentLoaded
+document.addEventListener("DOMContentLoaded", () => {
+  fetchAPOD();
+});
