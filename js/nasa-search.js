@@ -161,12 +161,11 @@ function getRecentSearches() {
   }
 }
 
-// 최근 검색어 렌더링
+// 최근 검색어 및 추천 검색어(태그) 렌더링 (추천검색어 레이아웃 개선)
 function renderRecentSearches() {
-  // 추천 검색어(태그)와 최근 검색어를 모두 보여주는 컨테이너를 nasa-search-tags로 통합
+  // 컨테이너 생성 또는 선택
   let container = document.getElementById("nasa-search-tags");
   if (!container) {
-    // 검색창 바로 아래에 삽입
     const searchForm = document.getElementById("nasa-search-form");
     container = document.createElement("div");
     container.id = "nasa-search-tags";
@@ -176,58 +175,83 @@ function renderRecentSearches() {
     }
   }
 
-  // 추천 검색어(태그) 영역
+  // 추천 검색어(태그) 영역 - 레이아웃 개선: flex row, 아이콘, 구분선 등
   const tagHtml = `
-    <div class="suggested-tags-label">
-      ${
-        typeof currentLanguage !== "undefined" && currentLanguage === "ko"
-          ? "추천 검색어"
-          : "Suggested Searches"
-      }
-    </div>
-    <div class="suggested-tags-list">
-      ${nasaTagList
-        .map(
-          (tag) =>
-            `<button class="nasa-tag-btn" data-term="${tag.en}">${
-              typeof currentLanguage !== "undefined" && currentLanguage === "ko"
-                ? tag.ko
-                : tag.en
-            }</button>`
-        )
-        .join("")}
+    <div class="suggested-tags-section">
+      <div class="suggested-tags-label">
+        <span style="font-weight:bold;display:inline-flex;align-items:center;">
+          <svg width="18" height="18" style="margin-right:4px;vertical-align:middle;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#0077ff" stroke-width="2"/><path d="M8 12l2 2 4-4" stroke="#0077ff" stroke-width="2" fill="none"/></svg>
+          ${
+            typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+              ? "추천 검색어"
+              : "Suggested Searches"
+          }
+        </span>
+      </div>
+      <div class="suggested-tags-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+        ${nasaTagList
+          .map(
+            (tag) =>
+              `<button class="nasa-tag-btn" data-term="${
+                tag.en
+              }" style="background:#f5f7fa;border:none;border-radius:16px;padding:6px 16px;font-size:15px;cursor:pointer;transition:background 0.2s;box-shadow:0 1px 2px rgba(0,0,0,0.03);margin-bottom:4px;">
+                ${
+                  typeof currentLanguage !== "undefined" &&
+                  currentLanguage === "ko"
+                    ? tag.ko
+                    : tag.en
+                }
+              </button>`
+          )
+          .join("")}
+      </div>
     </div>
   `;
 
-  // 최근 검색어 영역
+  // 최근 검색어 영역 - 레이아웃 개선: flex row, 구분선, 클리어 버튼 우측 정렬
   const recent = getRecentSearches();
   let recentHtml = "";
   if (recent.length > 0) {
     recentHtml = `
-      <div class="recent-searches-label">
-        ${
-          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
-            ? "최근 검색어"
-            : "Recent Searches"
-        }
-      </div>
-      <div class="recent-searches-list">
-        ${recent
-          .map(
-            (term) =>
-              `<button class="recent-search-btn" data-term="${term}">${term}</button>`
-          )
-          .join("")}
-        <button class="recent-search-clear" title="${
-          typeof currentLanguage !== "undefined" && currentLanguage === "ko"
-            ? "최근 검색어 지우기"
-            : "Clear recent searches"
-        }">&times;</button>
+      <div class="recent-searches-section" style="margin-top:18px;">
+        <div class="recent-searches-label" style="font-weight:bold;display:inline-flex;align-items:center;">
+          <svg width="18" height="18" style="margin-right:4px;vertical-align:middle;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35" stroke="#888" stroke-width="2"/><circle cx="10" cy="10" r="7" stroke="#888" stroke-width="2" fill="none"/></svg>
+          ${
+            typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+              ? "최근 검색어"
+              : "Recent Searches"
+          }
+        </div>
+        <div class="recent-searches-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:center;">
+          ${recent
+            .map(
+              (term) =>
+                `<button class="recent-search-btn" data-term="${term}" style="background:#eaf1fb;border:none;border-radius:16px;padding:6px 16px;font-size:15px;cursor:pointer;transition:background 0.2s;box-shadow:0 1px 2px rgba(0,0,0,0.03);margin-bottom:4px;">
+                  ${term}
+                </button>`
+            )
+            .join("")}
+          <button class="recent-search-clear" title="${
+            typeof currentLanguage !== "undefined" && currentLanguage === "ko"
+              ? "최근 검색어 지우기"
+              : "Clear recent searches"
+          }" style="margin-left:auto;background:none;border:none;font-size:20px;line-height:1;cursor:pointer;color:#888;padding:0 8px;" aria-label="Clear recent searches">&times;</button>
+        </div>
       </div>
     `;
   }
 
-  container.innerHTML = tagHtml + (recentHtml ? recentHtml : "");
+  // 구분선 추가
+  container.innerHTML = `
+    <div style="padding:12px 0 0 0;">
+      ${tagHtml}
+      ${
+        recentHtml
+          ? `<hr style="border:none;border-top:1px solid #e0e6ef;margin:18px 0 0 0;">${recentHtml}`
+          : ""
+      }
+    </div>
+  `;
 
   // 태그 클릭 이벤트
   const tagBtns = container.querySelectorAll(".nasa-tag-btn");
@@ -489,28 +513,28 @@ function displayNoResults(searchTerm) {
           : "Try a different search term."
       }</p>
 
-      <div class="suggestion-tags">
-        <span class="suggestion-tag" onclick="searchTerm('space')">${
+      <div class="suggestion-tags" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;">
+        <span class="suggestion-tag" onclick="searchTerm('space')" style="background:#f5f7fa;border-radius:16px;padding:6px 16px;font-size:15px;cursor:pointer;">${
           typeof currentLanguage !== "undefined" && currentLanguage === "ko"
             ? "우주"
             : "Space"
         }</span>
-        <span class="suggestion-tag" onclick="searchTerm('earth')">${
+        <span class="suggestion-tag" onclick="searchTerm('earth')" style="background:#f5f7fa;border-radius:16px;padding:6px 16px;font-size:15px;cursor:pointer;">${
           typeof currentLanguage !== "undefined" && currentLanguage === "ko"
             ? "지구"
             : "Earth"
         }</span>
-        <span class="suggestion-tag" onclick="searchTerm('mars')">${
+        <span class="suggestion-tag" onclick="searchTerm('mars')" style="background:#f5f7fa;border-radius:16px;padding:6px 16px;font-size:15px;cursor:pointer;">${
           typeof currentLanguage !== "undefined" && currentLanguage === "ko"
             ? "화성"
             : "Mars"
         }</span>
-        <span class="suggestion-tag" onclick="searchTerm('galaxy')">${
+        <span class="suggestion-tag" onclick="searchTerm('galaxy')" style="background:#f5f7fa;border-radius:16px;padding:6px 16px;font-size:15px;cursor:pointer;">${
           typeof currentLanguage !== "undefined" && currentLanguage === "ko"
             ? "은하"
             : "Galaxy"
         }</span>
-        <span class="suggestion-tag" onclick="searchTerm('nebula')">${
+        <span class="suggestion-tag" onclick="searchTerm('nebula')" style="background:#f5f7fa;border-radius:16px;padding:6px 16px;font-size:15px;cursor:pointer;">${
           typeof currentLanguage !== "undefined" && currentLanguage === "ko"
             ? "성운"
             : "Nebula"
